@@ -1,0 +1,56 @@
+@Veterinaria_API_HostAddress = http://localhost:5243
+
+@maria = b1000000-0000-0000-0000-000000000001
+@max = c1000000-0000-0000-0000-000000000001
+@ariana = a1000000-0000-0000-0000-000000000003
+
+POST {{Veterinaria_API_HostAddress}}/api/Usuarios/login
+Content-Type: application/json
+
+{
+  "correo": "admin@huellitas.com",
+  "contrasena": "Huellitas2026"
+}
+
+###
+
+GET {{Veterinaria_API_HostAddress}}/api/Clientes?buscar=Vargas
+
+###
+
+GET {{Veterinaria_API_HostAddress}}/api/Clientes/{{maria}}/mascotas
+
+###
+
+GET {{Veterinaria_API_HostAddress}}/api/Mascotas/{{max}}/historial
+
+###
+
+GET {{Veterinaria_API_HostAddress}}/api/Servicios
+
+###
+
+GET {{Veterinaria_API_HostAddress}}/api/Citas?estado=Programada
+
+###
+
+POST {{Veterinaria_API_HostAddress}}/api/Citas
+Content-Type: application/json
+
+{
+  "mascotaId": "{{max}}",
+  "veterinarioId": "{{ariana}}",
+  "servicioId": 1,
+  "fechaHora": "2027-01-20T09:00:00",
+  "motivo": "Control anual"
+}
+
+###
+
+GET {{Veterinaria_API_HostAddress}}/api/Citas/agenda?fecha=2026-12-01
+
+###
+
+GET {{Veterinaria_API_HostAddress}}/api/Citas/ingresos?desde=2026-11-01&hasta=2026-11-30
+
+###
