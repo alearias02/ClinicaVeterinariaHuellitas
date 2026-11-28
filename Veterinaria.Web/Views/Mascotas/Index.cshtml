@@ -1,0 +1,105 @@
+@model IEnumerable<Mascota>
+@{
+    ViewData["Title"] = "Mascotas";
+    var puedeEditar = User.IsInRole("Administrador") || User.IsInRole("Recepcionista");
+}
+
+<h1>Mascotas</h1>
+
+@if (puedeEditar)
+{
+    <p>
+        <a asp-action="Create" class="btn btn-primary">Nueva mascota</a>
+    </p>
+}
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <select name="clienteId" class="form-select" asp-items="ViewBag.Clientes">
+            <option value="">-- Todos los dueños --</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <input type="submit" value="Filtrar" class="btn btn-secondary" />
+        <a asp-action="Index" class="btn btn-link">Limpiar</a>
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Nombre)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Especie)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Raza)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Sexo)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Cliente)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.FechaNacimiento)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Peso)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Activa)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Nombre)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Especie)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Raza)
+                </td>
+                <td>
+                    @(item.Sexo == "M" ? "Macho" : "Hembra")
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Cliente)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.FechaNacimiento)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Peso)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Activa)
+                </td>
+                <td>
+                    @if (puedeEditar)
+                    {
+                        <text><a asp-action="Edit" asp-route-id="@item.Id">Editar</a> |</text>
+                    }
+                    <a asp-action="Details" asp-route-id="@item.Id">Detalles</a>
+                    @if (puedeEditar)
+                    {
+                        <text>| <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a></text>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <p>No se encontraron mascotas.</p>
+}

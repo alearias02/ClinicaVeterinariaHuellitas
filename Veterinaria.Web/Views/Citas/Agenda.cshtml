@@ -1,0 +1,82 @@
+@model IEnumerable<AgendaCita>
+@{
+    ViewData["Title"] = "Agenda del día";
+    DateTime fecha = ViewBag.Fecha;
+    var puedeAtender = User.IsInRole("Administrador") || User.IsInRole("Veterinario");
+}
+
+<h1>Agenda del día</h1>
+<h4>@fecha.ToString("dd/MM/yyyy")</h4>
+
+<form asp-action="Agenda" method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <input type="date" name="fecha" value="@fecha.ToString("yyyy-MM-dd")" class="form-control" />
+    </div>
+    <div class="col-auto">
+        <input type="submit" value="Ver agenda" class="btn btn-secondary" />
+        <a asp-action="Agenda" class="btn btn-link">Hoy</a>
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.FechaHora)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Mascota)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Cliente)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Servicio)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Veterinario)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Estado)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.FechaHora)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Mascota)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Cliente)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Servicio)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Veterinario)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Estado)
+                </td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id">Detalles</a>
+                    @if (puedeAtender && item.Estado == "Programada")
+                    {
+                        <text>| <a asp-action="Atender" asp-route-id="@item.Id">Atender</a></text>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <p>No hay citas para este día.</p>
+}

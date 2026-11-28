@@ -1,0 +1,56 @@
+@model Cita
+@{
+    ViewData["Title"] = "Cancelar cita";
+}
+
+<h1>Cancelar cita</h1>
+
+<h3>¿Está seguro de que desea cancelar esta cita?</h3>
+<div>
+    <h4>Cita</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.FechaHora)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.FechaHora)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Mascota)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Mascota)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Cliente)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Cliente)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Servicio)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Servicio)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Veterinario)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Veterinario)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Motivo)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Motivo)
+        </dd>
+    </dl>
+
+    <form asp-action="Cancelar" method="post">
+        <input type="hidden" asp-for="Id" />
+        <input type="submit" value="Cancelar cita" class="btn btn-danger" /> |
+        <a asp-action="Index">Volver a la lista</a>
+    </form>
+</div>

@@ -1,0 +1,103 @@
+@model MascotaDetalle
+@{
+    ViewData["Title"] = "Detalles de la mascota";
+    var puedeEditar = User.IsInRole("Administrador") || User.IsInRole("Recepcionista");
+}
+
+<h1>Detalles</h1>
+
+<div>
+    <h4>Mascota</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Mascota.Nombre)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Mascota.Nombre)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Mascota.Cliente)
+        </dt>
+        <dd class="col-sm-10">
+            <a asp-controller="Clientes" asp-action="Details" asp-route-id="@Model.Mascota.ClienteId">@Model.Mascota.Cliente</a>
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Mascota.Especie)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Mascota.Especie)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Mascota.Raza)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Mascota.Raza)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Mascota.Sexo)
+        </dt>
+        <dd class="col-sm-10">
+            @(Model.Mascota.Sexo == "M" ? "Macho" : "Hembra")
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Mascota.FechaNacimiento)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Mascota.FechaNacimiento)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Mascota.Peso)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Mascota.Peso)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Mascota.Activa)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Mascota.Activa)
+        </dd>
+    </dl>
+</div>
+
+<h4>Historial de atenciones</h4>
+<hr />
+@if (Model.Historial.Count == 0)
+{
+    <p>La mascota no tiene citas atendidas.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Servicio</th>
+                <th>Veterinario</th>
+                <th>Motivo</th>
+                <th>Diagnóstico</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Historial)
+            {
+                <tr>
+                    <td>@item.FechaHora.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@item.Servicio</td>
+                    <td>@item.Veterinario</td>
+                    <td>@item.Motivo</td>
+                    <td>@item.Diagnostico</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<div>
+    @if (puedeEditar)
+    {
+        <text><a asp-action="Edit" asp-route-id="@Model.Mascota.Id">Editar</a> |</text>
+    }
+    <a asp-action="Index">Volver a la lista</a>
+</div>

@@ -1,0 +1,84 @@
+@model Cita
+@{
+    ViewData["Title"] = "Detalles de la cita";
+    var puedeGestionar = User.IsInRole("Administrador") || User.IsInRole("Recepcionista");
+    var puedeAtender = User.IsInRole("Administrador") || User.IsInRole("Veterinario");
+}
+
+<h1>Detalles</h1>
+
+<div>
+    <h4>Cita</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.FechaHora)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.FechaHora)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Mascota)
+        </dt>
+        <dd class="col-sm-10">
+            <a asp-controller="Mascotas" asp-action="Details" asp-route-id="@Model.MascotaId">@Model.Mascota</a>
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Cliente)
+        </dt>
+        <dd class="col-sm-10">
+            <a asp-controller="Clientes" asp-action="Details" asp-route-id="@Model.ClienteId">@Model.Cliente</a>
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Servicio)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Servicio)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Veterinario)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Veterinario)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Motivo)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Motivo)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Estado)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Estado)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Precio)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Precio)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Diagnostico)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Diagnostico)
+        </dd>
+    </dl>
+</div>
+
+<div>
+    @if (Model.Estado == "Programada")
+    {
+        if (puedeGestionar)
+        {
+            <text><a asp-action="Edit" asp-route-id="@Model.Id">Editar</a> | <a asp-action="Cancelar" asp-route-id="@Model.Id">Cancelar</a> |</text>
+        }
+        if (puedeAtender)
+        {
+            <text><a asp-action="Atender" asp-route-id="@Model.Id">Atender</a> |</text>
+        }
+    }
+    <a asp-action="Index">Volver a la lista</a>
+</div>

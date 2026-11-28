@@ -1,0 +1,67 @@
+@model IEnumerable<IngresoServicio>
+@{
+    ViewData["Title"] = "Ingresos por servicio";
+    DateTime desde = ViewBag.Desde;
+    DateTime hasta = ViewBag.Hasta;
+}
+
+<h1>Ingresos por servicio</h1>
+<h4>Del @desde.ToString("dd/MM/yyyy") al @hasta.ToString("dd/MM/yyyy")</h4>
+
+<form asp-action="Ingresos" method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <label for="desde" class="form-label">Desde</label>
+        <input type="date" id="desde" name="desde" value="@desde.ToString("yyyy-MM-dd")" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label for="hasta" class="form-label">Hasta</label>
+        <input type="date" id="hasta" name="hasta" value="@hasta.ToString("yyyy-MM-dd")" class="form-control" />
+    </div>
+    <div class="col-md-3 align-self-end">
+        <input type="submit" value="Consultar" class="btn btn-primary" />
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Servicio)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CantidadCitas)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Total)
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Servicio)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.CantidadCitas)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Total)
+                </td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr>
+            <th>Total</th>
+            <th>@Model.Sum(x => x.CantidadCitas)</th>
+            <th>@("₡" + Model.Sum(x => x.Total).ToString("N2"))</th>
+        </tr>
+    </tfoot>
+</table>
+
+@if (!Model.Any())
+{
+    <p>No hay citas atendidas en el rango de fechas seleccionado.</p>
+}

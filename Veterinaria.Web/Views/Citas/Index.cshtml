@@ -1,0 +1,108 @@
+@model IEnumerable<Cita>
+@{
+    ViewData["Title"] = "Citas";
+    var puedeGestionar = User.IsInRole("Administrador") || User.IsInRole("Recepcionista");
+    var puedeAtender = User.IsInRole("Administrador") || User.IsInRole("Veterinario");
+}
+
+<h1>Citas</h1>
+
+@if (puedeGestionar)
+{
+    <p>
+        <a asp-action="Create" class="btn btn-primary">Nueva cita</a>
+    </p>
+}
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <label for="fecha" class="form-label">Fecha</label>
+        <input type="date" id="fecha" name="fecha" value="@ViewBag.Fecha" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label for="estado" class="form-label">Estado</label>
+        <select id="estado" name="estado" class="form-select" asp-items="ViewBag.Estados">
+            <option value="">Todos</option>
+        </select>
+    </div>
+    <div class="col-md-3 align-self-end">
+        <input type="submit" value="Filtrar" class="btn btn-secondary" />
+        <a asp-action="Index" class="btn btn-link">Limpiar</a>
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.FechaHora)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Mascota)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Cliente)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Servicio)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Veterinario)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Estado)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Precio)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.FechaHora)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Mascota)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Cliente)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Servicio)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Veterinario)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Estado)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Precio)
+                </td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id">Detalles</a>
+                    @if (item.Estado == "Programada")
+                    {
+                        if (puedeGestionar)
+                        {
+                            <text>| <a asp-action="Edit" asp-route-id="@item.Id">Editar</a> | <a asp-action="Cancelar" asp-route-id="@item.Id">Cancelar</a></text>
+                        }
+                        if (puedeAtender)
+                        {
+                            <text> | <a asp-action="Atender" asp-route-id="@item.Id">Atender</a></text>
+                        }
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <p>No se encontraron citas.</p>
+}
