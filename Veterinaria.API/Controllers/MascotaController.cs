@@ -6,32 +6,30 @@ using Veterinaria.Abstracciones.Modelos;
 namespace Veterinaria.API.Controllers
 {
     [Route("api/[controller]")]
-    public class MascotasController : ApiBaseController, IMascotasController
+    public class MascotaController : ApiBaseController, IMascotaController
     {
         private readonly IMascotaFlujo _mascotaFlujo;
 
-        public MascotasController(IMascotaFlujo mascotaFlujo)
+        public MascotaController(IMascotaFlujo mascotaFlujo)
         {
             _mascotaFlujo = mascotaFlujo;
         }
 
-        // GET: api/Mascotas
+        // GET api/Mascota
         [HttpGet]
         public async Task<IActionResult> Obtener([FromQuery] Guid? clienteId)
         {
-            var mascotas = await _mascotaFlujo.Obtener(clienteId);
-            return Ok(mascotas);
+            return Ok(await _mascotaFlujo.Obtener(clienteId));
         }
 
-        // GET: api/Mascotas/5
+        // GET api/Mascota/{Id}
         [HttpGet("{Id:guid}")]
         public async Task<IActionResult> Obtener([FromRoute] Guid Id)
         {
-            var resultado = await _mascotaFlujo.Obtener(Id);
-            return Responder(resultado);
+            return Responder(await _mascotaFlujo.Obtener(Id));
         }
 
-        // POST: api/Mascotas
+        // POST api/Mascota
         [HttpPost]
         public async Task<IActionResult> Agregar([FromBody] MascotaRequest mascota)
         {
@@ -42,28 +40,25 @@ namespace Veterinaria.API.Controllers
             return CreatedAtAction(nameof(Obtener), new { Id = resultado.Datos!.Id }, resultado.Datos);
         }
 
-        // PUT: api/Mascotas/5
+        // PUT api/Mascota/{Id}
         [HttpPut("{Id:guid}")]
         public async Task<IActionResult> Editar([FromRoute] Guid Id, [FromBody] MascotaActualizarRequest mascota)
         {
-            var resultado = await _mascotaFlujo.Editar(Id, mascota);
-            return Responder(resultado);
+            return Responder(await _mascotaFlujo.Editar(Id, mascota));
         }
 
-        // DELETE: api/Mascotas/5
+        // DELETE api/Mascota/{Id}
         [HttpDelete("{Id:guid}")]
         public async Task<IActionResult> Eliminar([FromRoute] Guid Id)
         {
-            var resultado = await _mascotaFlujo.Eliminar(Id);
-            return Responder(resultado);
+            return Responder(await _mascotaFlujo.Eliminar(Id));
         }
 
-        // GET: api/Mascotas/5/historial
+        // GET api/Mascota/{Id}/historial
         [HttpGet("{Id:guid}/historial")]
         public async Task<IActionResult> Historial([FromRoute] Guid Id)
         {
-            var resultado = await _mascotaFlujo.Historial(Id);
-            return Responder(resultado);
+            return Responder(await _mascotaFlujo.Historial(Id));
         }
     }
 }

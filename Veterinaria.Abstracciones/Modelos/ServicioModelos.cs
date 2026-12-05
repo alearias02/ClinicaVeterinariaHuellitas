@@ -9,12 +9,14 @@ namespace Veterinaria.Abstracciones.Modelos
         public string Nombre { get; set; } = string.Empty;
 
         [StringLength(300, ErrorMessage = "La descripción no puede pasar de 300 caracteres")]
+        [Display(Name = "Descripción")]
         public string? Descripcion { get; set; }
 
         [Range(0.01, 10_000_000, ErrorMessage = "El precio debe ser mayor a 0")]
         public decimal Precio { get; set; }
 
         [Range(5, 480, ErrorMessage = "La duración debe estar entre 5 y 480 minutos")]
+        [Display(Name = "Duración (minutos)")]
         public int DuracionMinutos { get; set; }
     }
 
@@ -31,5 +33,11 @@ namespace Veterinaria.Abstracciones.Modelos
     {
         public int Id { get; set; }
         public bool Activo { get; set; }
+    }
+
+    public class ServicioFiltro
+    {
+        public string? Buscar { get; set; }
+        public string? Orden { get; set; }
     }
 }

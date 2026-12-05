@@ -40,10 +40,9 @@ namespace Veterinaria.Flujo.Flujos
         public async Task<Resultado<UsuarioResponse>> Obtener(Guid Id)
         {
             var usuario = await _usuarioDA.Obtener(Id);
-            if (usuario == null)
-                return Resultado<UsuarioResponse>.Fallido(TipoError.NoEncontrado, $"No existe el usuario {Id}");
-
-            return Resultado<UsuarioResponse>.Exitoso(Mapeo.Usuario(usuario));
+            return usuario == null
+                ? Resultado<UsuarioResponse>.Fallido(TipoError.NoEncontrado, $"No existe el usuario {Id}")
+                : Resultado<UsuarioResponse>.Exitoso(Mapeo.Usuario(usuario));
         }
 
         public async Task<List<UsuarioResponse>> ObtenerVeterinarios()

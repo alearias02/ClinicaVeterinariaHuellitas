@@ -14,19 +14,18 @@ namespace Veterinaria.Flujo.Flujos
             _servicioDA = servicioDA;
         }
 
-        public async Task<List<ServicioResponse>> Obtener()
+        public async Task<List<ServicioResponse>> Obtener(ServicioFiltro filtro)
         {
-            var servicios = await _servicioDA.Obtener();
+            var servicios = await _servicioDA.Obtener(filtro);
             return servicios.Select(Mapeo.Servicio).ToList();
         }
 
         public async Task<Resultado<ServicioResponse>> Obtener(int Id)
         {
             var servicio = await _servicioDA.Obtener(Id);
-            if (servicio == null)
-                return Resultado<ServicioResponse>.Fallido(TipoError.NoEncontrado, $"No existe el servicio {Id}");
-
-            return Resultado<ServicioResponse>.Exitoso(Mapeo.Servicio(servicio));
+            return servicio == null
+                ? Resultado<ServicioResponse>.Fallido(TipoError.NoEncontrado, $"No existe el servicio {Id}")
+                : Resultado<ServicioResponse>.Exitoso(Mapeo.Servicio(servicio));
         }
 
         public async Task<Resultado<ServicioResponse>> Agregar(ServicioRequest servicioRequest)

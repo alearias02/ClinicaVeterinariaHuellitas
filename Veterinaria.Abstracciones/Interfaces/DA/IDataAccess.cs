@@ -42,7 +42,7 @@ namespace Veterinaria.Abstracciones.Interfaces.DA
 
     public interface IServicioDA
     {
-        Task<List<Servicio>> Obtener();
+        Task<List<Servicio>> Obtener(ServicioFiltro filtro);
         Task<Servicio?> Obtener(int Id);
         Task<bool> ExisteNombre(string nombre, int? idExcluido = null);
         Task<int> ContarCitas(int idServicio);
@@ -53,7 +53,7 @@ namespace Veterinaria.Abstracciones.Interfaces.DA
 
     public interface ICitaDA
     {
-        Task<List<Cita>> Obtener(CitaFiltro filtros);
+        Task<List<Cita>> Obtener(CitaFiltro filtro);
         Task<Cita?> Obtener(Guid Id);
         Task<bool> VeterinarioOcupado(Guid idVeterinario, DateTime fechaHora, Guid? idExcluido = null);
         Task<List<AgendaResponse>> AgendaDelDia(DateTime fecha);

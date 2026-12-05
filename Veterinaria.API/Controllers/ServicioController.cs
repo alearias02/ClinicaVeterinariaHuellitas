@@ -6,32 +6,30 @@ using Veterinaria.Abstracciones.Modelos;
 namespace Veterinaria.API.Controllers
 {
     [Route("api/[controller]")]
-    public class ServiciosController : ApiBaseController, IServiciosController
+    public class ServicioController : ApiBaseController, IServicioController
     {
         private readonly IServicioFlujo _servicioFlujo;
 
-        public ServiciosController(IServicioFlujo servicioFlujo)
+        public ServicioController(IServicioFlujo servicioFlujo)
         {
             _servicioFlujo = servicioFlujo;
         }
 
-        // GET: api/Servicios
+        // GET api/Servicio?buscar=vacuna&orden=precio
         [HttpGet]
-        public async Task<IActionResult> Obtener()
+        public async Task<IActionResult> Obtener([FromQuery] ServicioFiltro filtro)
         {
-            var servicios = await _servicioFlujo.Obtener();
-            return Ok(servicios);
+            return Ok(await _servicioFlujo.Obtener(filtro));
         }
 
-        // GET: api/Servicios/5
+        // GET api/Servicio/{Id}
         [HttpGet("{Id:int}")]
         public async Task<IActionResult> Obtener([FromRoute] int Id)
         {
-            var resultado = await _servicioFlujo.Obtener(Id);
-            return Responder(resultado);
+            return Responder(await _servicioFlujo.Obtener(Id));
         }
 
-        // POST: api/Servicios
+        // POST api/Servicio
         [HttpPost]
         public async Task<IActionResult> Agregar([FromBody] ServicioRequest servicio)
         {
@@ -42,20 +40,18 @@ namespace Veterinaria.API.Controllers
             return CreatedAtAction(nameof(Obtener), new { Id = resultado.Datos!.Id }, resultado.Datos);
         }
 
-        // PUT: api/Servicios/5
+        // PUT api/Servicio/{Id}
         [HttpPut("{Id:int}")]
         public async Task<IActionResult> Editar([FromRoute] int Id, [FromBody] ServicioActualizarRequest servicio)
         {
-            var resultado = await _servicioFlujo.Editar(Id, servicio);
-            return Responder(resultado);
+            return Responder(await _servicioFlujo.Editar(Id, servicio));
         }
 
-        // DELETE: api/Servicios/5
+        // DELETE api/Servicio/{Id}
         [HttpDelete("{Id:int}")]
         public async Task<IActionResult> Eliminar([FromRoute] int Id)
         {
-            var resultado = await _servicioFlujo.Eliminar(Id);
-            return Responder(resultado);
+            return Responder(await _servicioFlujo.Eliminar(Id));
         }
     }
 }

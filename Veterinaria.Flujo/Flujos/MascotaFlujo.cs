@@ -25,10 +25,9 @@ namespace Veterinaria.Flujo.Flujos
         public async Task<Resultado<MascotaResponse>> Obtener(Guid Id)
         {
             var mascota = await _mascotaDA.Obtener(Id);
-            if (mascota == null)
-                return Resultado<MascotaResponse>.Fallido(TipoError.NoEncontrado, $"No existe la mascota {Id}");
-
-            return Resultado<MascotaResponse>.Exitoso(Mapeo.Mascota(mascota));
+            return mascota == null
+                ? Resultado<MascotaResponse>.Fallido(TipoError.NoEncontrado, $"No existe la mascota {Id}")
+                : Resultado<MascotaResponse>.Exitoso(Mapeo.Mascota(mascota));
         }
 
         public async Task<Resultado<MascotaResponse>> Agregar(MascotaRequest mascotaRequest)
@@ -99,9 +98,6 @@ namespace Veterinaria.Flujo.Flujos
 
             if (await _mascotaDA.ObtenerEspecie(datosMascota.EspecieId) == null)
                 return Resultado.Fallido(TipoError.Validacion, $"La especie {datosMascota.EspecieId} no existe");
-
-            if (datosMascota.FechaNacimiento.HasValue && datosMascota.FechaNacimiento.Value.Date > DateTime.Today)
-                return Resultado.Fallido(TipoError.Validacion, "La fecha de nacimiento no puede ser futura");
 
             return null;
         }

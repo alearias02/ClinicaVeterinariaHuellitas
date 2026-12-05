@@ -36,7 +36,7 @@ namespace Veterinaria.Abstracciones.Interfaces.Flujo
 
     public interface IServicioFlujo
     {
-        Task<List<ServicioResponse>> Obtener();
+        Task<List<ServicioResponse>> Obtener(ServicioFiltro filtro);
         Task<Resultado<ServicioResponse>> Obtener(int Id);
         Task<Resultado<ServicioResponse>> Agregar(ServicioRequest servicio);
         Task<Resultado> Editar(int Id, ServicioActualizarRequest servicio);
@@ -45,7 +45,7 @@ namespace Veterinaria.Abstracciones.Interfaces.Flujo
 
     public interface ICitaFlujo
     {
-        Task<List<CitaResponse>> Obtener(CitaFiltro filtros);
+        Task<List<CitaResponse>> Obtener(CitaFiltro filtro);
         Task<Resultado<CitaResponse>> Obtener(Guid Id);
         Task<Resultado<CitaResponse>> Agregar(CitaRequest cita);
         Task<Resultado> Editar(Guid Id, CitaRequest cita);

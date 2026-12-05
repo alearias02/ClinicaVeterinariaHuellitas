@@ -52,7 +52,7 @@ namespace Veterinaria.Flujo.Flujos
             ServicioId = cita.ServicioId,
             Servicio = cita.Servicio?.Nombre ?? string.Empty,
             FechaHora = cita.FechaHora,
-            Estado = cita.Estado,
+            Estado = cita.Estado.ToString(),
             Motivo = cita.Motivo,
             Diagnostico = cita.Diagnostico,
             Precio = cita.Precio

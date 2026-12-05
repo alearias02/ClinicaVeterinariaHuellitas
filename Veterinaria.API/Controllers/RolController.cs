@@ -5,21 +5,20 @@ using Veterinaria.Abstracciones.Interfaces.Flujo;
 namespace Veterinaria.API.Controllers
 {
     [Route("api/[controller]")]
-    public class RolesController : ApiBaseController, IRolesController
+    public class RolController : ApiBaseController, IRolController
     {
         private readonly IUsuarioFlujo _usuarioFlujo;
 
-        public RolesController(IUsuarioFlujo usuarioFlujo)
+        public RolController(IUsuarioFlujo usuarioFlujo)
         {
             _usuarioFlujo = usuarioFlujo;
         }
 
-        // GET: api/Roles
+        // GET api/Rol
         [HttpGet]
         public async Task<IActionResult> Obtener()
         {
-            var roles = await _usuarioFlujo.ObtenerRoles();
-            return Ok(roles);
+            return Ok(await _usuarioFlujo.ObtenerRoles());
         }
     }
 }

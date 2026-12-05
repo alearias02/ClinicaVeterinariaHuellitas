@@ -28,10 +28,9 @@ namespace Veterinaria.Flujo.Flujos
         public async Task<Resultado<ClienteResponse>> Obtener(Guid Id)
         {
             var cliente = await _clienteDA.Obtener(Id);
-            if (cliente == null)
-                return Resultado<ClienteResponse>.Fallido(TipoError.NoEncontrado, $"No existe el cliente {Id}");
-
-            return Resultado<ClienteResponse>.Exitoso(await Mapear(cliente));
+            return cliente == null
+                ? Resultado<ClienteResponse>.Fallido(TipoError.NoEncontrado, $"No existe el cliente {Id}")
+                : Resultado<ClienteResponse>.Exitoso(await Mapear(cliente));
         }
 
         public async Task<Resultado<ClienteResponse>> Agregar(ClienteRequest clienteRequest)

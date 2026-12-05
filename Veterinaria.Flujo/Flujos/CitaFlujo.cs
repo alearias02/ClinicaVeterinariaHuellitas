@@ -1,4 +1,5 @@
 using Veterinaria.Abstracciones.Entidades;
+using Veterinaria.Abstracciones.Excepciones;
 using Veterinaria.Abstracciones.Interfaces.DA;
 using Veterinaria.Abstracciones.Interfaces.Flujo;
 using Veterinaria.Abstracciones.Modelos;
@@ -20,25 +21,24 @@ namespace Veterinaria.Flujo.Flujos
             _servicioDA = servicioDA;
         }
 
-        public async Task<List<CitaResponse>> Obtener(CitaFiltro filtros)
+        public async Task<List<CitaResponse>> Obtener(CitaFiltro filtro)
         {
-            var citas = await _citaDA.Obtener(filtros);
+            var citas = await _citaDA.Obtener(filtro);
             return citas.Select(Mapeo.Cita).ToList();
         }
 
         public async Task<Resultado<CitaResponse>> Obtener(Guid Id)
         {
             var cita = await _citaDA.Obtener(Id);
-            if (cita == null)
-                return Resultado<CitaResponse>.Fallido(TipoError.NoEncontrado, $"No existe la cita {Id}");
-
-            return Resultado<CitaResponse>.Exitoso(Mapeo.Cita(cita));
+            return cita == null
+                ? Resultado<CitaResponse>.Fallido(TipoError.NoEncontrado, $"No existe la cita {Id}")
+                : Resultado<CitaResponse>.Exitoso(Mapeo.Cita(cita));
         }
 
         public async Task<Resultado<CitaResponse>> Agregar(CitaRequest citaRequest)
         {
             if (citaRequest.FechaHora <= DateTime.Now)
-                return Resultado<CitaResponse>.Fallido(TipoError.Validacion, "La fecha y hora de la cita debe ser futura");
+                throw new FechaInvalidaException(citaRequest.FechaHora);
 
             var errorValidacion = await Validar(citaRequest, idExcluido: null);
             if (errorValidacion != null)

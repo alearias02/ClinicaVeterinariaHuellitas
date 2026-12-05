@@ -4,7 +4,7 @@
 @max = c1000000-0000-0000-0000-000000000001
 @ariana = a1000000-0000-0000-0000-000000000003
 
-POST {{Veterinaria_API_HostAddress}}/api/Usuarios/login
+POST {{Veterinaria_API_HostAddress}}/api/Usuario/login
 Content-Type: application/json
 
 {
@@ -14,27 +14,27 @@ Content-Type: application/json
 
 ###
 
-GET {{Veterinaria_API_HostAddress}}/api/Clientes?buscar=Vargas
+GET {{Veterinaria_API_HostAddress}}/api/Cliente?buscar=Vargas
 
 ###
 
-GET {{Veterinaria_API_HostAddress}}/api/Clientes/{{maria}}/mascotas
+GET {{Veterinaria_API_HostAddress}}/api/Cliente/{{maria}}/mascotas
 
 ###
 
-GET {{Veterinaria_API_HostAddress}}/api/Mascotas/{{max}}/historial
+GET {{Veterinaria_API_HostAddress}}/api/Mascota/{{max}}/historial
 
 ###
 
-GET {{Veterinaria_API_HostAddress}}/api/Servicios
+GET {{Veterinaria_API_HostAddress}}/api/Servicio
 
 ###
 
-GET {{Veterinaria_API_HostAddress}}/api/Citas?estado=Programada
+GET {{Veterinaria_API_HostAddress}}/api/Cita?estado=Programada
 
 ###
 
-POST {{Veterinaria_API_HostAddress}}/api/Citas
+POST {{Veterinaria_API_HostAddress}}/api/Cita
 Content-Type: application/json
 
 {
@@ -47,10 +47,10 @@ Content-Type: application/json
 
 ###
 
-GET {{Veterinaria_API_HostAddress}}/api/Citas/agenda?fecha=2026-12-01
+GET {{Veterinaria_API_HostAddress}}/api/Cita/agenda?fecha=2026-12-11
 
 ###
 
-GET {{Veterinaria_API_HostAddress}}/api/Citas/ingresos?desde=2026-11-01&hasta=2026-11-30
+GET {{Veterinaria_API_HostAddress}}/api/Cita/ingresos?desde=2026-11-01&hasta=2026-11-30
 
 ###

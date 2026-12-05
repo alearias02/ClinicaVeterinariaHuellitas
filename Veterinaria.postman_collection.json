@@ -81,7 +81,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Usuarios/login",
+            "url": "{{baseUrl}}/api/Usuario/login",
             "header": [
               {
                 "key": "Content-Type",
@@ -113,7 +113,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Usuarios/login",
+            "url": "{{baseUrl}}/api/Usuario/login",
             "header": [
               {
                 "key": "Content-Type",
@@ -145,7 +145,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Usuarios"
+            "url": "{{baseUrl}}/api/Usuario"
           }
         },
         {
@@ -163,7 +163,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Usuarios/veterinarios"
+            "url": "{{baseUrl}}/api/Usuario/veterinarios"
           }
         },
         {
@@ -180,7 +180,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Usuarios/{{admin}}"
+            "url": "{{baseUrl}}/api/Usuario/{{admin}}"
           }
         },
         {
@@ -198,7 +198,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Usuarios",
+            "url": "{{baseUrl}}/api/Usuario",
             "header": [
               {
                 "key": "Content-Type",
@@ -230,7 +230,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Usuarios",
+            "url": "{{baseUrl}}/api/Usuario",
             "header": [
               {
                 "key": "Content-Type",
@@ -262,7 +262,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Usuarios",
+            "url": "{{baseUrl}}/api/Usuario",
             "header": [
               {
                 "key": "Content-Type",
@@ -294,7 +294,7 @@
           ],
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/api/Usuarios/{{usuarioNuevo}}",
+            "url": "{{baseUrl}}/api/Usuario/{{usuarioNuevo}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -326,7 +326,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Roles"
+            "url": "{{baseUrl}}/api/Rol"
           }
         }
       ]
@@ -348,7 +348,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Clientes"
+            "url": "{{baseUrl}}/api/Cliente"
           }
         },
         {
@@ -365,7 +365,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Clientes?buscar=Vargas"
+            "url": "{{baseUrl}}/api/Cliente?buscar=Vargas"
           }
         },
         {
@@ -382,7 +382,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Clientes/{{maria}}"
+            "url": "{{baseUrl}}/api/Cliente/{{maria}}"
           }
         },
         {
@@ -400,7 +400,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Clientes/{{maria}}/mascotas"
+            "url": "{{baseUrl}}/api/Cliente/{{maria}}/mascotas"
           }
         },
         {
@@ -417,7 +417,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Clientes/99999999-9999-9999-9999-999999999999"
+            "url": "{{baseUrl}}/api/Cliente/99999999-9999-9999-9999-999999999999"
           }
         },
         {
@@ -436,7 +436,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Clientes",
+            "url": "{{baseUrl}}/api/Cliente",
             "header": [
               {
                 "key": "Content-Type",
@@ -468,7 +468,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Clientes",
+            "url": "{{baseUrl}}/api/Cliente",
             "header": [
               {
                 "key": "Content-Type",
@@ -500,7 +500,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Clientes",
+            "url": "{{baseUrl}}/api/Cliente",
             "header": [
               {
                 "key": "Content-Type",
@@ -532,7 +532,7 @@
           ],
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/api/Clientes/{{clienteNuevo}}",
+            "url": "{{baseUrl}}/api/Cliente/{{clienteNuevo}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -564,7 +564,7 @@
           ],
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/Clientes/{{maria}}"
+            "url": "{{baseUrl}}/api/Cliente/{{maria}}"
           }
         }
       ]
@@ -586,7 +586,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Especies"
+            "url": "{{baseUrl}}/api/Especie"
           }
         },
         {
@@ -603,7 +603,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Mascotas"
+            "url": "{{baseUrl}}/api/Mascota"
           }
         },
         {
@@ -620,7 +620,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Mascotas?clienteId={{maria}}"
+            "url": "{{baseUrl}}/api/Mascota?clienteId={{maria}}"
           }
         },
         {
@@ -637,7 +637,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Mascotas/{{max}}"
+            "url": "{{baseUrl}}/api/Mascota/{{max}}"
           }
         },
         {
@@ -655,7 +655,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Mascotas",
+            "url": "{{baseUrl}}/api/Mascota",
             "header": [
               {
                 "key": "Content-Type",
@@ -687,7 +687,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Mascotas",
+            "url": "{{baseUrl}}/api/Mascota",
             "header": [
               {
                 "key": "Content-Type",
@@ -719,7 +719,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Mascotas",
+            "url": "{{baseUrl}}/api/Mascota",
             "header": [
               {
                 "key": "Content-Type",
@@ -751,7 +751,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Mascotas",
+            "url": "{{baseUrl}}/api/Mascota",
             "header": [
               {
                 "key": "Content-Type",
@@ -783,7 +783,7 @@
           ],
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/api/Mascotas/{{mascotaNueva}}",
+            "url": "{{baseUrl}}/api/Mascota/{{mascotaNueva}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -816,7 +816,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Mascotas/{{max}}/historial"
+            "url": "{{baseUrl}}/api/Mascota/{{max}}/historial"
           }
         },
         {
@@ -833,7 +833,7 @@
           ],
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/Mascotas/{{max}}"
+            "url": "{{baseUrl}}/api/Mascota/{{max}}"
           }
         }
       ]
@@ -855,7 +855,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Servicios"
+            "url": "{{baseUrl}}/api/Servicio"
           }
         },
         {
@@ -872,7 +872,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Servicios/1"
+            "url": "{{baseUrl}}/api/Servicio/1"
           }
         },
         {
@@ -889,7 +889,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Servicios/999"
+            "url": "{{baseUrl}}/api/Servicio/999"
           }
         },
         {
@@ -907,7 +907,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Servicios",
+            "url": "{{baseUrl}}/api/Servicio",
             "header": [
               {
                 "key": "Content-Type",
@@ -939,7 +939,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Servicios",
+            "url": "{{baseUrl}}/api/Servicio",
             "header": [
               {
                 "key": "Content-Type",
@@ -971,7 +971,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Servicios",
+            "url": "{{baseUrl}}/api/Servicio",
             "header": [
               {
                 "key": "Content-Type",
@@ -1003,7 +1003,7 @@
           ],
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/api/Servicios/{{servicioNuevo}}",
+            "url": "{{baseUrl}}/api/Servicio/{{servicioNuevo}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -1035,7 +1035,7 @@
           ],
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/Servicios/1"
+            "url": "{{baseUrl}}/api/Servicio/1"
           }
         }
       ]
@@ -1057,7 +1057,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Citas"
+            "url": "{{baseUrl}}/api/Cita"
           }
         },
         {
@@ -1074,7 +1074,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Citas?estado=Programada"
+            "url": "{{baseUrl}}/api/Cita?estado=Programada"
           }
         },
         {
@@ -1091,7 +1091,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Citas?fecha=2026-12-01"
+            "url": "{{baseUrl}}/api/Cita?fecha=2026-12-11"
           }
         },
         {
@@ -1108,7 +1108,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Citas/{{citaCanela}}"
+            "url": "{{baseUrl}}/api/Cita/{{citaCanela}}"
           }
         },
         {
@@ -1127,7 +1127,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Citas",
+            "url": "{{baseUrl}}/api/Cita",
             "header": [
               {
                 "key": "Content-Type",
@@ -1159,7 +1159,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Citas",
+            "url": "{{baseUrl}}/api/Cita",
             "header": [
               {
                 "key": "Content-Type",
@@ -1191,7 +1191,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Citas",
+            "url": "{{baseUrl}}/api/Cita",
             "header": [
               {
                 "key": "Content-Type",
@@ -1223,7 +1223,7 @@
           ],
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/api/Citas/{{citaNueva}}",
+            "url": "{{baseUrl}}/api/Cita/{{citaNueva}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -1255,7 +1255,7 @@
           ],
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/api/Citas/{{citaNueva}}/atender",
+            "url": "{{baseUrl}}/api/Cita/{{citaNueva}}/atender",
             "header": [
               {
                 "key": "Content-Type",
@@ -1287,7 +1287,7 @@
           ],
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/api/Citas/{{citaNueva}}/atender",
+            "url": "{{baseUrl}}/api/Cita/{{citaNueva}}/atender",
             "header": [
               {
                 "key": "Content-Type",
@@ -1319,7 +1319,7 @@
           ],
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/api/Citas/{{citaNueva}}/atender",
+            "url": "{{baseUrl}}/api/Cita/{{citaNueva}}/atender",
             "header": [
               {
                 "key": "Content-Type",
@@ -1351,7 +1351,7 @@
           ],
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/api/Citas/{{citaRocky}}/cancelar"
+            "url": "{{baseUrl}}/api/Cita/{{citaRocky}}/cancelar"
           }
         },
         {
@@ -1368,7 +1368,7 @@
           ],
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/api/Citas/{{citaRocky}}/cancelar"
+            "url": "{{baseUrl}}/api/Cita/{{citaRocky}}/cancelar"
           }
         },
         {
@@ -1386,7 +1386,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Citas/agenda?fecha=2026-12-01"
+            "url": "{{baseUrl}}/api/Cita/agenda?fecha=2026-12-11"
           }
         },
         {
@@ -1403,7 +1403,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Citas/ingresos?desde=2026-11-01&hasta=2026-11-30"
+            "url": "{{baseUrl}}/api/Cita/ingresos?desde=2026-11-01&hasta=2026-11-30"
           }
         },
         {
@@ -1420,7 +1420,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/Citas/ingresos"
+            "url": "{{baseUrl}}/api/Cita/ingresos"
           }
         }
       ]
@@ -1442,7 +1442,7 @@
           ],
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/Servicios/{{servicioNuevo}}"
+            "url": "{{baseUrl}}/api/Servicio/{{servicioNuevo}}"
           }
         },
         {
@@ -1460,7 +1460,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Mascotas",
+            "url": "{{baseUrl}}/api/Mascota",
             "header": [
               {
                 "key": "Content-Type",
@@ -1492,7 +1492,7 @@
           ],
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/Mascotas/{{mascotaTemporal}}"
+            "url": "{{baseUrl}}/api/Mascota/{{mascotaTemporal}}"
           }
         },
         {
@@ -1510,7 +1510,7 @@
           ],
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/Clientes",
+            "url": "{{baseUrl}}/api/Cliente",
             "header": [
               {
                 "key": "Content-Type",
@@ -1542,7 +1542,7 @@
           ],
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/Clientes/{{clienteTemporal}}"
+            "url": "{{baseUrl}}/api/Cliente/{{clienteTemporal}}"
           }
         }
       ]

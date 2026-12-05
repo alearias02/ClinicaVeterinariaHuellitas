@@ -9,30 +9,24 @@ namespace Veterinaria.API.Controllers
     {
         protected IActionResult Responder(Resultado resultado)
         {
-            if (!resultado.Exito)
-                return Error(resultado);
-
-            return NoContent();
+            return resultado.Exito ? NoContent() : Error(resultado);
         }
 
         protected IActionResult Responder<T>(Resultado<T> resultado)
         {
-            if (!resultado.Exito)
-                return Error(resultado);
-
-            return Ok(resultado.Datos);
+            return resultado.Exito ? Ok(resultado.Datos) : Error(resultado);
         }
 
         protected IActionResult Error(Resultado resultado)
         {
-            var respuestaError = new { mensaje = resultado.Mensaje };
+            var cuerpo = new { mensaje = resultado.Mensaje };
 
             return resultado.Error switch
             {
-                TipoError.NoEncontrado => NotFound(respuestaError),
-                TipoError.Conflicto => Conflict(respuestaError),
-                TipoError.NoAutorizado => Unauthorized(respuestaError),
-                _ => BadRequest(respuestaError)
+                TipoError.NoEncontrado => NotFound(cuerpo),
+                TipoError.Conflicto => Conflict(cuerpo),
+                TipoError.NoAutorizado => Unauthorized(cuerpo),
+                _ => BadRequest(cuerpo)
             };
         }
     }

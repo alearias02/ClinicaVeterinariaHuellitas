@@ -5,21 +5,20 @@ using Veterinaria.Abstracciones.Interfaces.Flujo;
 namespace Veterinaria.API.Controllers
 {
     [Route("api/[controller]")]
-    public class EspeciesController : ApiBaseController, IEspeciesController
+    public class EspecieController : ApiBaseController, IEspecieController
     {
         private readonly IMascotaFlujo _mascotaFlujo;
 
-        public EspeciesController(IMascotaFlujo mascotaFlujo)
+        public EspecieController(IMascotaFlujo mascotaFlujo)
         {
             _mascotaFlujo = mascotaFlujo;
         }
 
-        // GET: api/Especies
+        // GET api/Especie
         [HttpGet]
         public async Task<IActionResult> Obtener()
         {
-            var especies = await _mascotaFlujo.ObtenerEspecies();
-            return Ok(especies);
+            return Ok(await _mascotaFlujo.ObtenerEspecies());
         }
     }
 }

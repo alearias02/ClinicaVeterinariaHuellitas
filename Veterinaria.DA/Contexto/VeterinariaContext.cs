@@ -7,7 +7,7 @@ namespace Veterinaria.DA.Contexto
     {
         private const string ContrasenaInicial = "3cfb55c812ac04193764b1d9ff8bbe53e6b4a926d09d3d60afc05d676685f800";
 
-        public VeterinariaContext(DbContextOptions<VeterinariaContext> opciones) : base(opciones)
+        public VeterinariaContext(DbContextOptions<VeterinariaContext> options) : base(options)
         {
         }
 
@@ -21,70 +21,70 @@ namespace Veterinaria.DA.Contexto
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<Rol>(entidad =>
+            modelBuilder.Entity<Rol>(e =>
             {
-                entidad.Property(x => x.Nombre).HasMaxLength(50).IsRequired();
+                e.Property(r => r.Nombre).HasMaxLength(50).IsRequired();
             });
 
-            modelBuilder.Entity<Usuario>(entidad =>
+            modelBuilder.Entity<Usuario>(e =>
             {
-                entidad.Property(x => x.NombreCompleto).HasMaxLength(100).IsRequired();
-                entidad.Property(x => x.Correo).HasMaxLength(150).IsRequired();
-                entidad.HasIndex(x => x.Correo).IsUnique();
-                entidad.Property(x => x.Contrasena).HasMaxLength(64).IsRequired();
-                entidad.HasOne(x => x.Rol).WithMany().HasForeignKey(x => x.RolId).OnDelete(DeleteBehavior.Restrict);
+                e.Property(u => u.NombreCompleto).HasMaxLength(100).IsRequired();
+                e.Property(u => u.Correo).HasMaxLength(150).IsRequired();
+                e.HasIndex(u => u.Correo).IsUnique();
+                e.Property(u => u.Contrasena).HasMaxLength(64).IsRequired();
+                e.HasOne(u => u.Rol).WithMany().HasForeignKey(u => u.RolId).OnDelete(DeleteBehavior.Restrict);
             });
 
-            modelBuilder.Entity<Cliente>(entidad =>
+            modelBuilder.Entity<Cliente>(e =>
             {
-                entidad.Property(x => x.Identificacion).HasMaxLength(20).IsRequired();
-                entidad.HasIndex(x => x.Identificacion).IsUnique();
-                entidad.Property(x => x.Nombre).HasMaxLength(60).IsRequired();
-                entidad.Property(x => x.Apellidos).HasMaxLength(80).IsRequired();
-                entidad.Property(x => x.Telefono).HasMaxLength(20).IsRequired();
-                entidad.Property(x => x.Correo).HasMaxLength(150);
-                entidad.Property(x => x.Direccion).HasMaxLength(250);
+                e.Property(c => c.Identificacion).HasMaxLength(20).IsRequired();
+                e.HasIndex(c => c.Identificacion).IsUnique();
+                e.Property(c => c.Nombre).HasMaxLength(60).IsRequired();
+                e.Property(c => c.Apellidos).HasMaxLength(80).IsRequired();
+                e.Property(c => c.Telefono).HasMaxLength(20).IsRequired();
+                e.Property(c => c.Correo).HasMaxLength(150);
+                e.Property(c => c.Direccion).HasMaxLength(250);
             });
 
-            modelBuilder.Entity<Especie>(entidad =>
+            modelBuilder.Entity<Especie>(e =>
             {
-                entidad.Property(x => x.Nombre).HasMaxLength(50).IsRequired();
+                e.Property(x => x.Nombre).HasMaxLength(50).IsRequired();
             });
 
-            modelBuilder.Entity<Mascota>(entidad =>
+            modelBuilder.Entity<Mascota>(e =>
             {
-                entidad.Property(x => x.Nombre).HasMaxLength(60).IsRequired();
-                entidad.Property(x => x.Raza).HasMaxLength(60);
-                entidad.Property(x => x.Sexo).HasMaxLength(1).IsRequired();
-                entidad.Property(x => x.FechaNacimiento).HasColumnType("date");
-                entidad.Property(x => x.Peso).HasPrecision(6, 2);
-                entidad.HasOne(x => x.Cliente).WithMany().HasForeignKey(x => x.ClienteId).OnDelete(DeleteBehavior.Restrict);
-                entidad.HasOne(x => x.Especie).WithMany().HasForeignKey(x => x.EspecieId).OnDelete(DeleteBehavior.Restrict);
+                e.Property(m => m.Nombre).HasMaxLength(60).IsRequired();
+                e.Property(m => m.Raza).HasMaxLength(60);
+                e.Property(m => m.Sexo).HasMaxLength(1).IsRequired();
+                e.Property(m => m.FechaNacimiento).HasColumnType("date");
+                e.Property(m => m.Peso).HasPrecision(6, 2);
+                e.HasOne(m => m.Cliente).WithMany().HasForeignKey(m => m.ClienteId).OnDelete(DeleteBehavior.Restrict);
+                e.HasOne(m => m.Especie).WithMany().HasForeignKey(m => m.EspecieId).OnDelete(DeleteBehavior.Restrict);
             });
 
-            modelBuilder.Entity<Servicio>(entidad =>
+            modelBuilder.Entity<Servicio>(e =>
             {
-                entidad.Property(x => x.Nombre).HasMaxLength(80).IsRequired();
-                entidad.HasIndex(x => x.Nombre).IsUnique();
-                entidad.Property(x => x.Descripcion).HasMaxLength(300);
-                entidad.Property(x => x.Precio).HasPrecision(10, 2);
+                e.Property(s => s.Nombre).HasMaxLength(80).IsRequired();
+                e.HasIndex(s => s.Nombre).IsUnique();
+                e.Property(s => s.Descripcion).HasMaxLength(300);
+                e.Property(s => s.Precio).HasPrecision(10, 2);
             });
 
-            modelBuilder.Entity<Cita>(entidad =>
+            modelBuilder.Entity<Cita>(e =>
             {
-                entidad.Property(x => x.Motivo).HasMaxLength(300).IsRequired();
-                entidad.Property(x => x.Diagnostico).HasMaxLength(1000);
-                entidad.Property(x => x.Precio).HasPrecision(10, 2);
-                entidad.HasIndex(x => new { x.VeterinarioId, x.FechaHora });
-                entidad.HasOne(x => x.Mascota).WithMany().HasForeignKey(x => x.MascotaId).OnDelete(DeleteBehavior.Restrict);
-                entidad.HasOne(x => x.Veterinario).WithMany().HasForeignKey(x => x.VeterinarioId).OnDelete(DeleteBehavior.Restrict);
-                entidad.HasOne(x => x.Servicio).WithMany().HasForeignKey(x => x.ServicioId).OnDelete(DeleteBehavior.Restrict);
+                e.Property(c => c.Motivo).HasMaxLength(300).IsRequired();
+                e.Property(c => c.Diagnostico).HasMaxLength(1000);
+                e.Property(c => c.Precio).HasPrecision(10, 2);
+                e.HasIndex(c => new { c.VeterinarioId, c.FechaHora });
+                e.HasOne(c => c.Mascota).WithMany().HasForeignKey(c => c.MascotaId).OnDelete(DeleteBehavior.Restrict);
+                e.HasOne(c => c.Veterinario).WithMany().HasForeignKey(c => c.VeterinarioId).OnDelete(DeleteBehavior.Restrict);
+                e.HasOne(c => c.Servicio).WithMany().HasForeignKey(c => c.ServicioId).OnDelete(DeleteBehavior.Restrict);
             });
 
-            CargarDatosIniciales(modelBuilder);
+            DatosIniciales(modelBuilder);
         }
 
-        private static void CargarDatosIniciales(ModelBuilder modelBuilder)
+        private static void DatosIniciales(ModelBuilder modelBuilder)
         {
             Guid CrearId(string prefijo, int numero) => Guid.Parse($"{prefijo}-0000-0000-0000-{numero:D12}");
 
@@ -154,9 +154,9 @@ namespace Veterinaria.DA.Contexto
                 new Cita { Id = CrearId("d1000000", 3), MascotaId = idLuna, VeterinarioId = idCarlos, ServicioId = 3, FechaHora = new DateTime(2026, 11, 10, 10, 0, 0), Estado = EstadoCita.Atendida, Motivo = "Desparasitación de rutina", Diagnostico = "Se aplicó desparasitante, repetir en 3 meses", Precio = 8_000m },
                 new Cita { Id = CrearId("d1000000", 4), MascotaId = idRocky, VeterinarioId = idAriana, ServicioId = 1, FechaHora = new DateTime(2026, 11, 18, 14, 0, 0), Estado = EstadoCita.Atendida, Motivo = "Cojea de la pata trasera", Diagnostico = "Esguince leve, reposo y antiinflamatorio por 5 días", Precio = 15_000m },
                 new Cita { Id = CrearId("d1000000", 5), MascotaId = idPaco, VeterinarioId = idCarlos, ServicioId = 1, FechaHora = new DateTime(2026, 11, 20, 11, 0, 0), Estado = EstadoCita.Cancelada, Motivo = "Se le caen las plumas", Precio = 15_000m },
-                new Cita { Id = CrearId("d1000000", 6), MascotaId = idCanela, VeterinarioId = idAriana, ServicioId = 4, FechaHora = new DateTime(2026, 12, 1, 9, 0, 0), Estado = EstadoCita.Programada, Motivo = "Baño y corte de uñas", Precio = 18_000m },
-                new Cita { Id = CrearId("d1000000", 7), MascotaId = idMichi, VeterinarioId = idCarlos, ServicioId = 2, FechaHora = new DateTime(2026, 12, 1, 10, 0, 0), Estado = EstadoCita.Programada, Motivo = "Vacuna triple felina", Precio = 12_000m },
-                new Cita { Id = CrearId("d1000000", 8), MascotaId = idRocky, VeterinarioId = idCarlos, ServicioId = 5, FechaHora = new DateTime(2026, 12, 10, 8, 0, 0), Estado = EstadoCita.Programada, Motivo = "Extracción de un quiste en el lomo", Precio = 65_000m });
+                new Cita { Id = CrearId("d1000000", 6), MascotaId = idCanela, VeterinarioId = idAriana, ServicioId = 4, FechaHora = new DateTime(2026, 12, 11, 9, 0, 0), Estado = EstadoCita.Programada, Motivo = "Baño y corte de uñas", Precio = 18_000m },
+                new Cita { Id = CrearId("d1000000", 7), MascotaId = idMichi, VeterinarioId = idCarlos, ServicioId = 2, FechaHora = new DateTime(2026, 12, 11, 10, 0, 0), Estado = EstadoCita.Programada, Motivo = "Vacuna triple felina", Precio = 12_000m },
+                new Cita { Id = CrearId("d1000000", 8), MascotaId = idRocky, VeterinarioId = idCarlos, ServicioId = 5, FechaHora = new DateTime(2026, 12, 15, 8, 0, 0), Estado = EstadoCita.Programada, Motivo = "Extracción de un quiste en el lomo", Precio = 65_000m });
         }
     }
 }

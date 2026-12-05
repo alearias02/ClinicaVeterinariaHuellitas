@@ -9,52 +9,52 @@ namespace Veterinaria.DA.Repositorios
 {
     public class CitaDA : ICitaDA
     {
-        private readonly VeterinariaContext _veterinariaContext;
+        private readonly VeterinariaContext _contexto;
 
-        public CitaDA(VeterinariaContext veterinariaContext)
+        public CitaDA(VeterinariaContext contexto)
         {
-            _veterinariaContext = veterinariaContext;
+            _contexto = contexto;
         }
 
-        public async Task<List<Cita>> Obtener(CitaFiltro filtros)
+        public async Task<List<Cita>> Obtener(CitaFiltro filtro)
         {
-            var citas = _veterinariaContext.Citas
-                .Include(x => x.Mascota).ThenInclude(x => x!.Cliente)
-                .Include(x => x.Veterinario)
-                .Include(x => x.Servicio)
+            var consulta = _contexto.Citas
+                .Include(c => c.Mascota).ThenInclude(m => m!.Cliente)
+                .Include(c => c.Veterinario)
+                .Include(c => c.Servicio)
                 .AsQueryable();
 
-            if (filtros.Fecha.HasValue)
-                citas = citas.Where(x => x.FechaHora >= filtros.Fecha.Value.Date && x.FechaHora < filtros.Fecha.Value.Date.AddDays(1));
+            if (filtro.Fecha.HasValue)
+                consulta = consulta.Where(c => c.FechaHora >= filtro.Fecha.Value.Date && c.FechaHora < filtro.Fecha.Value.Date.AddDays(1));
 
-            if (filtros.Estado.HasValue)
-                citas = citas.Where(x => x.Estado == filtros.Estado.Value);
+            if (filtro.Estado.HasValue)
+                consulta = consulta.Where(c => c.Estado == filtro.Estado.Value);
 
-            return await citas.OrderByDescending(x => x.FechaHora).ToListAsync();
+            return await consulta.OrderByDescending(c => c.FechaHora).ToListAsync();
         }
 
         public async Task<Cita?> Obtener(Guid Id)
         {
-            return await _veterinariaContext.Citas
-                .Include(x => x.Mascota).ThenInclude(x => x!.Cliente)
-                .Include(x => x.Veterinario)
-                .Include(x => x.Servicio)
-                .FirstOrDefaultAsync(x => x.Id == Id);
+            return await _contexto.Citas
+                .Include(c => c.Mascota).ThenInclude(m => m!.Cliente)
+                .Include(c => c.Veterinario)
+                .Include(c => c.Servicio)
+                .FirstOrDefaultAsync(c => c.Id == Id);
         }
 
         public async Task<bool> VeterinarioOcupado(Guid idVeterinario, DateTime fechaHora, Guid? idExcluido = null)
         {
-            return await _veterinariaContext.Citas.AnyAsync(x => x.VeterinarioId == idVeterinario
-                && x.FechaHora == fechaHora
-                && x.Estado == EstadoCita.Programada
-                && x.Id != idExcluido);
+            return await _contexto.Citas.AnyAsync(c => c.VeterinarioId == idVeterinario
+                && c.FechaHora == fechaHora
+                && c.Estado == EstadoCita.Programada
+                && c.Id != idExcluido);
         }
 
         public async Task<List<AgendaResponse>> AgendaDelDia(DateTime fecha)
         {
             var parametroFecha = new SqlParameter("@Fecha", fecha.Date);
 
-            return await _veterinariaContext.Database
+            return await _contexto.Database
                 .SqlQueryRaw<AgendaResponse>("EXEC dbo.sp_AgendaDelDia @Fecha", parametroFecha)
                 .ToListAsync();
         }
@@ -64,20 +64,20 @@ namespace Veterinaria.DA.Repositorios
             var parametroDesde = new SqlParameter("@Desde", desde.Date);
             var parametroHasta = new SqlParameter("@Hasta", hasta.Date);
 
-            return await _veterinariaContext.Database
+            return await _contexto.Database
                 .SqlQueryRaw<IngresoServicioResponse>("EXEC dbo.sp_IngresosPorServicio @Desde, @Hasta", parametroDesde, parametroHasta)
                 .ToListAsync();
         }
 
         public async Task Agregar(Cita cita)
         {
-            _veterinariaContext.Citas.Add(cita);
-            await _veterinariaContext.SaveChangesAsync();
+            _contexto.Citas.Add(cita);
+            await _contexto.SaveChangesAsync();
         }
 
         public async Task Guardar()
         {
-            await _veterinariaContext.SaveChangesAsync();
+            await _contexto.SaveChangesAsync();
         }
     }
 }

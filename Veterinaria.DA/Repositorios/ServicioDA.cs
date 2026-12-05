@@ -1,54 +1,64 @@
 using Microsoft.EntityFrameworkCore;
 using Veterinaria.Abstracciones.Entidades;
 using Veterinaria.Abstracciones.Interfaces.DA;
+using Veterinaria.Abstracciones.Modelos;
 using Veterinaria.DA.Contexto;
 
 namespace Veterinaria.DA.Repositorios
 {
     public class ServicioDA : IServicioDA
     {
-        private readonly VeterinariaContext _veterinariaContext;
+        private readonly VeterinariaContext _contexto;
 
-        public ServicioDA(VeterinariaContext veterinariaContext)
+        public ServicioDA(VeterinariaContext contexto)
         {
-            _veterinariaContext = veterinariaContext;
+            _contexto = contexto;
         }
 
-        public async Task<List<Servicio>> Obtener()
+        public async Task<List<Servicio>> Obtener(ServicioFiltro filtro)
         {
-            return await _veterinariaContext.Servicios.OrderBy(x => x.Nombre).ToListAsync();
+            var consulta = _contexto.Servicios.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(filtro.Buscar))
+                consulta = consulta.Where(s => s.Nombre.Contains(filtro.Buscar));
+
+            consulta = filtro.Orden == "precio"
+                ? consulta.OrderBy(s => s.Precio)
+                : consulta.OrderBy(s => s.Nombre);
+
+            return await consulta.ToListAsync();
         }
 
         public async Task<Servicio?> Obtener(int Id)
         {
-            return await _veterinariaContext.Servicios.FindAsync(Id);
+            return await _contexto.Servicios.FindAsync(Id);
         }
 
         public async Task<bool> ExisteNombre(string nombre, int? idExcluido = null)
         {
-            return await _veterinariaContext.Servicios.AnyAsync(x => x.Nombre == nombre && x.Id != idExcluido);
+            return await _contexto.Servicios.AnyAsync(s => s.Nombre == nombre && s.Id != idExcluido);
         }
 
         public async Task<int> ContarCitas(int idServicio)
         {
-            return await _veterinariaContext.Citas.CountAsync(x => x.ServicioId == idServicio);
+            return await _contexto.Citas.CountAsync(s => s.ServicioId == idServicio);
         }
 
         public async Task Agregar(Servicio servicio)
         {
-            _veterinariaContext.Servicios.Add(servicio);
-            await _veterinariaContext.SaveChangesAsync();
+            _contexto.Servicios.Add(servicio);
+            await _contexto.SaveChangesAsync();
         }
 
         public async Task Guardar()
         {
-            await _veterinariaContext.SaveChangesAsync();
+            await _contexto.SaveChangesAsync();
         }
 
         public async Task Eliminar(Servicio servicio)
         {
-            _veterinariaContext.Servicios.Remove(servicio);
-            await _veterinariaContext.SaveChangesAsync();
+            _contexto.Servicios.Remove(servicio);
+            await _contexto.SaveChangesAsync();
         }
     }
 }

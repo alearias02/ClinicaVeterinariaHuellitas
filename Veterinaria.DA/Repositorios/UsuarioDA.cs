@@ -7,60 +7,60 @@ namespace Veterinaria.DA.Repositorios
 {
     public class UsuarioDA : IUsuarioDA
     {
-        private readonly VeterinariaContext _veterinariaContext;
+        private readonly VeterinariaContext _contexto;
 
-        public UsuarioDA(VeterinariaContext veterinariaContext)
+        public UsuarioDA(VeterinariaContext contexto)
         {
-            _veterinariaContext = veterinariaContext;
+            _contexto = contexto;
         }
 
         public async Task<List<Usuario>> Obtener()
         {
-            return await _veterinariaContext.Usuarios.Include(x => x.Rol).OrderBy(x => x.NombreCompleto).ToListAsync();
+            return await _contexto.Usuarios.Include(u => u.Rol).OrderBy(u => u.NombreCompleto).ToListAsync();
         }
 
         public async Task<Usuario?> Obtener(Guid Id)
         {
-            return await _veterinariaContext.Usuarios.Include(x => x.Rol).FirstOrDefaultAsync(x => x.Id == Id);
+            return await _contexto.Usuarios.Include(u => u.Rol).FirstOrDefaultAsync(u => u.Id == Id);
         }
 
         public async Task<Usuario?> ObtenerPorCorreo(string correo)
         {
-            return await _veterinariaContext.Usuarios.Include(x => x.Rol).FirstOrDefaultAsync(x => x.Correo == correo);
+            return await _contexto.Usuarios.Include(u => u.Rol).FirstOrDefaultAsync(u => u.Correo == correo);
         }
 
         public async Task<List<Usuario>> ObtenerVeterinarios()
         {
-            return await _veterinariaContext.Usuarios.Include(x => x.Rol)
-                .Where(x => x.RolId == 3 && x.Activo)
-                .OrderBy(x => x.NombreCompleto)
+            return await _contexto.Usuarios.Include(u => u.Rol)
+                .Where(u => u.RolId == 3 && u.Activo)
+                .OrderBy(u => u.NombreCompleto)
                 .ToListAsync();
         }
 
         public async Task<bool> ExisteCorreo(string correo, Guid? idExcluido = null)
         {
-            return await _veterinariaContext.Usuarios.AnyAsync(x => x.Correo == correo && x.Id != idExcluido);
+            return await _contexto.Usuarios.AnyAsync(u => u.Correo == correo && u.Id != idExcluido);
         }
 
         public async Task<List<Rol>> ObtenerRoles()
         {
-            return await _veterinariaContext.Roles.OrderBy(x => x.Id).ToListAsync();
+            return await _contexto.Roles.OrderBy(u => u.Id).ToListAsync();
         }
 
         public async Task<Rol?> ObtenerRol(int Id)
         {
-            return await _veterinariaContext.Roles.FindAsync(Id);
+            return await _contexto.Roles.FindAsync(Id);
         }
 
         public async Task Agregar(Usuario usuario)
         {
-            _veterinariaContext.Usuarios.Add(usuario);
-            await _veterinariaContext.SaveChangesAsync();
+            _contexto.Usuarios.Add(usuario);
+            await _contexto.SaveChangesAsync();
         }
 
         public async Task Guardar()
         {
-            await _veterinariaContext.SaveChangesAsync();
+            await _contexto.SaveChangesAsync();
         }
     }
 }

@@ -1,12 +1,17 @@
 using System.ComponentModel.DataAnnotations;
+using Veterinaria.Abstracciones.Validaciones;
 
 namespace Veterinaria.Abstracciones.Modelos
 {
     public class MascotaBase
     {
+        [Required(ErrorMessage = "Seleccione un dueño")]
+        [Display(Name = "Dueño")]
         public Guid ClienteId { get; set; }
 
+        [Required(ErrorMessage = "Seleccione una especie")]
         [Range(1, int.MaxValue, ErrorMessage = "Seleccione una especie")]
+        [Display(Name = "Especie")]
         public int EspecieId { get; set; }
 
         [Required(ErrorMessage = "El nombre es obligatorio")]
@@ -20,9 +25,13 @@ namespace Veterinaria.Abstracciones.Modelos
         [RegularExpression("^[MH]$", ErrorMessage = "El sexo debe ser M (macho) o H (hembra)")]
         public string Sexo { get; set; } = string.Empty;
 
+        [FechaNoFutura(ErrorMessage = "La fecha de nacimiento no puede ser futura")]
+        [DataType(DataType.Date)]
+        [Display(Name = "Fecha de nacimiento")]
         public DateTime? FechaNacimiento { get; set; }
 
         [Range(0.01, 500, ErrorMessage = "El peso debe estar entre 0.01 y 500 kg")]
+        [Display(Name = "Peso (kg)")]
         public decimal? Peso { get; set; }
     }
 

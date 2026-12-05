@@ -6,40 +6,37 @@ using Veterinaria.Abstracciones.Modelos;
 namespace Veterinaria.API.Controllers
 {
     [Route("api/[controller]")]
-    public class UsuariosController : ApiBaseController, IUsuariosController
+    public class UsuarioController : ApiBaseController, IUsuarioController
     {
         private readonly IUsuarioFlujo _usuarioFlujo;
 
-        public UsuariosController(IUsuarioFlujo usuarioFlujo)
+        public UsuarioController(IUsuarioFlujo usuarioFlujo)
         {
             _usuarioFlujo = usuarioFlujo;
         }
 
-        // POST: api/Usuarios/login
+        // POST api/Usuario/login
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest login)
         {
-            var resultado = await _usuarioFlujo.Login(login);
-            return Responder(resultado);
+            return Responder(await _usuarioFlujo.Login(login));
         }
 
-        // GET: api/Usuarios
+        // GET api/Usuario
         [HttpGet]
         public async Task<IActionResult> Obtener()
         {
-            var usuarios = await _usuarioFlujo.Obtener();
-            return Ok(usuarios);
+            return Ok(await _usuarioFlujo.Obtener());
         }
 
-        // GET: api/Usuarios/5
+        // GET api/Usuario/{Id}
         [HttpGet("{Id:guid}")]
         public async Task<IActionResult> Obtener([FromRoute] Guid Id)
         {
-            var resultado = await _usuarioFlujo.Obtener(Id);
-            return Responder(resultado);
+            return Responder(await _usuarioFlujo.Obtener(Id));
         }
 
-        // POST: api/Usuarios
+        // POST api/Usuario
         [HttpPost]
         public async Task<IActionResult> Agregar([FromBody] UsuarioRequest usuario)
         {
@@ -50,20 +47,18 @@ namespace Veterinaria.API.Controllers
             return CreatedAtAction(nameof(Obtener), new { Id = resultado.Datos!.Id }, resultado.Datos);
         }
 
-        // PUT: api/Usuarios/5
+        // PUT api/Usuario/{Id}
         [HttpPut("{Id:guid}")]
         public async Task<IActionResult> Editar([FromRoute] Guid Id, [FromBody] UsuarioActualizarRequest usuario)
         {
-            var resultado = await _usuarioFlujo.Editar(Id, usuario);
-            return Responder(resultado);
+            return Responder(await _usuarioFlujo.Editar(Id, usuario));
         }
 
-        // GET: api/Usuarios/veterinarios
+        // GET api/Usuario/veterinarios
         [HttpGet("veterinarios")]
         public async Task<IActionResult> Veterinarios()
         {
-            var veterinarios = await _usuarioFlujo.ObtenerVeterinarios();
-            return Ok(veterinarios);
+            return Ok(await _usuarioFlujo.ObtenerVeterinarios());
         }
     }
 }

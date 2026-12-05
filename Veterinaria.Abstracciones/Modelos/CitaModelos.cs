@@ -5,13 +5,21 @@ namespace Veterinaria.Abstracciones.Modelos
 {
     public class CitaBase
     {
+        [Required(ErrorMessage = "Seleccione una mascota")]
+        [Display(Name = "Mascota")]
         public Guid MascotaId { get; set; }
 
+        [Required(ErrorMessage = "Seleccione un veterinario")]
+        [Display(Name = "Veterinario")]
         public Guid VeterinarioId { get; set; }
 
+        [Required(ErrorMessage = "Seleccione un servicio")]
         [Range(1, int.MaxValue, ErrorMessage = "Seleccione un servicio")]
+        [Display(Name = "Servicio")]
         public int ServicioId { get; set; }
 
+        [Required(ErrorMessage = "La fecha es obligatoria")]
+        [Display(Name = "Fecha y hora")]
         public DateTime FechaHora { get; set; }
 
         [Required(ErrorMessage = "El motivo es obligatorio")]
@@ -31,7 +39,7 @@ namespace Veterinaria.Abstracciones.Modelos
         public string Cliente { get; set; } = string.Empty;
         public string Veterinario { get; set; } = string.Empty;
         public string Servicio { get; set; } = string.Empty;
-        public EstadoCita Estado { get; set; }
+        public string Estado { get; set; } = string.Empty;
         public string? Diagnostico { get; set; }
         public decimal Precio { get; set; }
     }
@@ -40,6 +48,7 @@ namespace Veterinaria.Abstracciones.Modelos
     {
         [Required(ErrorMessage = "El diagnóstico es obligatorio")]
         [StringLength(1000, MinimumLength = 5, ErrorMessage = "El diagnóstico debe tener entre 5 y 1000 caracteres")]
+        [Display(Name = "Diagnóstico")]
         public string Diagnostico { get; set; } = string.Empty;
     }
 

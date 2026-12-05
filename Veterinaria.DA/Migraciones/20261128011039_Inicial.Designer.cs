@@ -133,7 +133,7 @@ namespace Veterinaria.DA.Migraciones
                         {
                             Id = new Guid("d1000000-0000-0000-0000-000000000006"),
                             Estado = 1,
-                            FechaHora = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            FechaHora = new DateTime(2026, 12, 11, 9, 0, 0, 0, DateTimeKind.Unspecified),
                             MascotaId = new Guid("c1000000-0000-0000-0000-000000000006"),
                             Motivo = "Baño y corte de uñas",
                             Precio = 18000m,
@@ -144,7 +144,7 @@ namespace Veterinaria.DA.Migraciones
                         {
                             Id = new Guid("d1000000-0000-0000-0000-000000000007"),
                             Estado = 1,
-                            FechaHora = new DateTime(2026, 12, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            FechaHora = new DateTime(2026, 12, 11, 10, 0, 0, 0, DateTimeKind.Unspecified),
                             MascotaId = new Guid("c1000000-0000-0000-0000-000000000004"),
                             Motivo = "Vacuna triple felina",
                             Precio = 12000m,
@@ -155,7 +155,7 @@ namespace Veterinaria.DA.Migraciones
                         {
                             Id = new Guid("d1000000-0000-0000-0000-000000000008"),
                             Estado = 1,
-                            FechaHora = new DateTime(2026, 12, 10, 8, 0, 0, 0, DateTimeKind.Unspecified),
+                            FechaHora = new DateTime(2026, 12, 15, 8, 0, 0, 0, DateTimeKind.Unspecified),
                             MascotaId = new Guid("c1000000-0000-0000-0000-000000000003"),
                             Motivo = "Extracción de un quiste en el lomo",
                             Precio = 65000m,

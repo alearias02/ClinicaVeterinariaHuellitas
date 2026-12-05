@@ -3,7 +3,7 @@ using Veterinaria.Abstracciones.Modelos;
 
 namespace Veterinaria.Abstracciones.Interfaces.API
 {
-    public interface IUsuariosController
+    public interface IUsuarioController
     {
         Task<IActionResult> Login(LoginRequest login);
         Task<IActionResult> Obtener();
@@ -13,12 +13,12 @@ namespace Veterinaria.Abstracciones.Interfaces.API
         Task<IActionResult> Veterinarios();
     }
 
-    public interface IRolesController
+    public interface IRolController
     {
         Task<IActionResult> Obtener();
     }
 
-    public interface IClientesController
+    public interface IClienteController
     {
         Task<IActionResult> Obtener(string? buscar);
         Task<IActionResult> Obtener(Guid Id);
@@ -28,7 +28,7 @@ namespace Veterinaria.Abstracciones.Interfaces.API
         Task<IActionResult> Mascotas(Guid Id);
     }
 
-    public interface IMascotasController
+    public interface IMascotaController
     {
         Task<IActionResult> Obtener(Guid? clienteId);
         Task<IActionResult> Obtener(Guid Id);
@@ -38,23 +38,23 @@ namespace Veterinaria.Abstracciones.Interfaces.API
         Task<IActionResult> Historial(Guid Id);
     }
 
-    public interface IEspeciesController
+    public interface IEspecieController
     {
         Task<IActionResult> Obtener();
     }
 
-    public interface IServiciosController
+    public interface IServicioController
     {
-        Task<IActionResult> Obtener();
+        Task<IActionResult> Obtener(ServicioFiltro filtro);
         Task<IActionResult> Obtener(int Id);
         Task<IActionResult> Agregar(ServicioRequest servicio);
         Task<IActionResult> Editar(int Id, ServicioActualizarRequest servicio);
         Task<IActionResult> Eliminar(int Id);
     }
 
-    public interface ICitasController
+    public interface ICitaController
     {
-        Task<IActionResult> Obtener(CitaFiltro filtros);
+        Task<IActionResult> Obtener(CitaFiltro filtro);
         Task<IActionResult> Obtener(Guid Id);
         Task<IActionResult> Agregar(CitaRequest cita);
         Task<IActionResult> Editar(Guid Id, CitaRequest cita);
