@@ -1,31 +1,10 @@
-﻿@{
-    ViewData["Title"] = "Inicio";
-    var rol = User.FindFirst(ClaimTypes.Role)?.Value;
-}
+@inject IConfiguration Configuracion
 
-<div class="text-center">
-    <h1 class="display-4">Bienvenido(a)</h1>
-    <p>@User.Identity?.Name - @rol</p>
+<div class="text-center py-5">
+    <h1 class="display-5">🐾 @Configuracion["Clinica:Nombre"]</h1>
+    <p class="lead">Bienvenido(a), @User.Identity?.Name</p>
+    <a asp-controller="Citas" asp-action="Agenda" class="btn btn-primary btn-lg">Agenda del día</a>
+    <a asp-controller="Citas" asp-action="Index" class="btn btn-outline-secondary btn-lg">Citas</a>
+    <a asp-controller="Mascotas" asp-action="Index" class="btn btn-outline-secondary btn-lg">Mascotas</a>
+    <p class="text-muted mt-4">Teléfono de la clínica: @Configuracion["Clinica:Telefono"]</p>
 </div>
-
-<h4>Accesos</h4>
-<hr />
-<ul>
-    <li><a asp-controller="Citas" asp-action="Agenda">Agenda del día</a></li>
-    <li><a asp-controller="Citas" asp-action="Index">Citas</a></li>
-    @if (User.IsInRole("Administrador") || User.IsInRole("Recepcionista"))
-    {
-        <li><a asp-controller="Citas" asp-action="Create">Programar una cita</a></li>
-    }
-    <li><a asp-controller="Clientes" asp-action="Index">Clientes</a></li>
-    <li><a asp-controller="Mascotas" asp-action="Index">Mascotas</a></li>
-    @if (User.IsInRole("Administrador") || User.IsInRole("Recepcionista"))
-    {
-        <li><a asp-controller="Servicios" asp-action="Index">Servicios</a></li>
-    }
-    @if (User.IsInRole("Administrador"))
-    {
-        <li><a asp-controller="Usuarios" asp-action="Index">Usuarios</a></li>
-        <li><a asp-controller="Reportes" asp-action="Ingresos">Reporte de ingresos por servicio</a></li>
-    }
-</ul>

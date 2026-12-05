@@ -1,0 +1,24 @@
+@model UsuarioBase
+@{
+    var roles = (SelectList)ViewData["Roles"]!;
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="NombreCompleto" class="form-label"></label>
+    <input asp-for="NombreCompleto" class="form-control" />
+    <span asp-validation-for="NombreCompleto" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Correo" class="form-label"></label>
+    <input asp-for="Correo" class="form-control" />
+    <span asp-validation-for="Correo" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="RolId" class="form-label"></label>
+    <select asp-for="RolId" class="form-select" asp-items="roles">
+        <option value="">-- Seleccione --</option>
+    </select>
+    <span asp-validation-for="RolId" class="text-danger"></span>
+</div>

@@ -1,0 +1,40 @@
+@model CitaBase
+@{
+    var mascotas = (SelectList)ViewData["Mascotas"]!;
+    var veterinarios = (SelectList)ViewData["Veterinarios"]!;
+    var servicios = (SelectList)ViewData["Servicios"]!;
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="MascotaId" class="form-label"></label>
+    <select asp-for="MascotaId" class="form-select" asp-items="mascotas">
+        <option value="">-- Seleccione --</option>
+    </select>
+    <span asp-validation-for="MascotaId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="VeterinarioId" class="form-label"></label>
+    <select asp-for="VeterinarioId" class="form-select" asp-items="veterinarios">
+        <option value="">-- Seleccione --</option>
+    </select>
+    <span asp-validation-for="VeterinarioId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="ServicioId" class="form-label"></label>
+    <select asp-for="ServicioId" class="form-select" asp-items="servicios">
+        <option value="">-- Seleccione --</option>
+    </select>
+    <span asp-validation-for="ServicioId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="FechaHora" class="form-label"></label>
+    <input asp-for="FechaHora" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+    <span asp-validation-for="FechaHora" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Motivo" class="form-label"></label>
+    <textarea asp-for="Motivo" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Motivo" class="text-danger"></span>
+</div>

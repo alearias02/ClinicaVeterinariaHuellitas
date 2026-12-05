@@ -1,6 +1,8 @@
+using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Veterinaria.Abstracciones.Modelos;
 using Veterinaria.Web.Models;
 using Veterinaria.Web.ServiceGateway;
 
@@ -9,177 +11,134 @@ namespace Veterinaria.Web.Controllers;
 [Authorize]
 public class MascotasController : Controller
 {
-    private readonly IMascotaApi _mascotaApi;
-    private readonly IClienteApi _clienteApi;
+    private readonly IMascotaApiServicio _mascotas;
+    private readonly IClienteApiServicio _clientes;
+    private readonly IMapper _mapper;
 
-    public MascotasController(IMascotaApi mascotaApi, IClienteApi clienteApi)
+    public MascotasController(IMascotaApiServicio mascotas, IClienteApiServicio clientes, IMapper mapper)
     {
-        _mascotaApi = mascotaApi;
-        _clienteApi = clienteApi;
+        _mascotas = mascotas;
+        _clientes = clientes;
+        _mapper = mapper;
     }
 
-    // GET: Mascotas?clienteId=5
+    // GET /Mascotas?clienteId={id}
     public async Task<IActionResult> Index(Guid? clienteId)
     {
-        var respuesta = await _mascotaApi.ObtenerTodasAsync(clienteId);
-        if (!respuesta.Exito)
-            MostrarMensaje(false, respuesta.Mensaje);
-
-        var respuestaClientes = await _clienteApi.ObtenerTodosAsync(null);
-        ViewBag.Clientes = new SelectList(respuestaClientes.Datos ?? new List<Cliente>(), "Id", "NombreCompleto", clienteId);
-        return View(respuesta.Datos ?? new List<Mascota>());
+        var mascotas = await _mascotas.ListarAsync(clienteId);
+        await CargarListas(clienteId);
+        ViewData["Title"] = "Mascotas";
+        ViewData["Total"] = mascotas.Count;
+        return View(mascotas);
     }
 
-    // GET: Mascotas/Details/5
+    // GET /Mascotas/Details/{id}
     public async Task<IActionResult> Details(Guid id)
     {
-        var respuesta = await _mascotaApi.ObtenerAsync(id);
-        if (!respuesta.Exito || respuesta.Datos == null)
-        {
-            MostrarMensaje(false, respuesta.Mensaje);
-            return RedirectToAction(nameof(Index));
-        }
+        var mascota = await _mascotas.ObtenerAsync(id);
+        if (mascota is null) return NotFound();
 
-        var respuestaHistorial = await _mascotaApi.ObtenerHistorialAsync(id);
-        if (!respuestaHistorial.Exito)
-            MostrarMensaje(false, respuestaHistorial.Mensaje);
-
-        var detalle = new MascotaDetalle
-        {
-            Mascota = respuesta.Datos,
-            Historial = respuestaHistorial.Datos ?? new List<HistorialMascota>()
-        };
-        return View(detalle);
+        ViewData["Title"] = mascota.Nombre;
+        return View(new DetalleMascotaViewModel { Mascota = mascota, Historial = await _mascotas.HistorialAsync(id) });
     }
 
-    // GET: Mascotas/Create?clienteId=5
+    // GET /Mascotas/Create?clienteId={id}
     [Authorize(Roles = "Administrador,Recepcionista")]
     public async Task<IActionResult> Create(Guid? clienteId)
     {
-        await CargarListas();
-        return View(new MascotaFormulario { ClienteId = clienteId });
+        await CargarListas(clienteId);
+        ViewData["Title"] = "Nueva mascota";
+        return View(new MascotaRequest { ClienteId = clienteId ?? Guid.Empty });
     }
 
-    // POST: Mascotas/Create
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+    // POST /Mascotas/Create
+    [HttpPost, ValidateAntiForgeryToken]
     [Authorize(Roles = "Administrador,Recepcionista")]
-    public async Task<IActionResult> Create(MascotaFormulario mascota)
+    public async Task<IActionResult> Create(MascotaRequest mascota)
     {
         if (ModelState.IsValid)
         {
-            var respuesta = await _mascotaApi.AgregarAsync(mascota);
-            if (respuesta.Exito)
+            var (exito, mensaje) = await _mascotas.AgregarAsync(mascota);
+            if (exito)
             {
-                MostrarMensaje(true, "Mascota registrada correctamente");
+                TempData["Mensaje"] = mensaje;
                 return RedirectToAction(nameof(Index));
             }
-
-            ModelState.AddModelError(string.Empty, respuesta.Mensaje);
+            ModelState.AddModelError(string.Empty, mensaje);
         }
 
-        await CargarListas();
+        await CargarListas(mascota.ClienteId);
+        ViewData["Title"] = "Nueva mascota";
         return View(mascota);
     }
 
-    // GET: Mascotas/Edit/5
+    // GET /Mascotas/Edit/{id}
     [Authorize(Roles = "Administrador,Recepcionista")]
     public async Task<IActionResult> Edit(Guid id)
     {
-        var respuesta = await _mascotaApi.ObtenerAsync(id);
-        if (!respuesta.Exito || respuesta.Datos == null)
-        {
-            MostrarMensaje(false, respuesta.Mensaje);
-            return RedirectToAction(nameof(Index));
-        }
+        var mascota = await _mascotas.ObtenerAsync(id);
+        if (mascota is null) return NotFound();
 
-        var mascota = new MascotaFormulario
-        {
-            ClienteId = respuesta.Datos.ClienteId,
-            EspecieId = respuesta.Datos.EspecieId,
-            Nombre = respuesta.Datos.Nombre,
-            Raza = respuesta.Datos.Raza,
-            Sexo = respuesta.Datos.Sexo,
-            FechaNacimiento = respuesta.Datos.FechaNacimiento,
-            Peso = respuesta.Datos.Peso,
-            Activa = respuesta.Datos.Activa
-        };
-
-        await CargarListas();
+        await CargarListas(mascota.ClienteId);
+        ViewData["Title"] = "Editar mascota";
         ViewData["Id"] = id;
-        return View(mascota);
+        return View(_mapper.Map<MascotaActualizarRequest>(mascota));
     }
 
-    // POST: Mascotas/Edit/5
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+    // POST /Mascotas/Edit/{id}
+    [HttpPost, ValidateAntiForgeryToken]
     [Authorize(Roles = "Administrador,Recepcionista")]
-    public async Task<IActionResult> Edit(Guid id, MascotaFormulario mascota)
+    public async Task<IActionResult> Edit(Guid id, MascotaActualizarRequest mascota)
     {
         if (ModelState.IsValid)
         {
-            var respuesta = await _mascotaApi.EditarAsync(id, mascota);
-            if (respuesta.Exito)
+            var (exito, mensaje) = await _mascotas.EditarAsync(id, mascota);
+            if (exito)
             {
-                MostrarMensaje(true, "Mascota actualizada correctamente");
+                TempData["Mensaje"] = mensaje;
                 return RedirectToAction(nameof(Index));
             }
-
-            ModelState.AddModelError(string.Empty, respuesta.Mensaje);
+            ModelState.AddModelError(string.Empty, mensaje);
         }
 
-        await CargarListas();
+        await CargarListas(mascota.ClienteId);
+        ViewData["Title"] = "Editar mascota";
         ViewData["Id"] = id;
         return View(mascota);
     }
 
-    // GET: Mascotas/Delete/5
+    // GET /Mascotas/Delete/{id}
     [Authorize(Roles = "Administrador,Recepcionista")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var respuesta = await _mascotaApi.ObtenerAsync(id);
-        if (!respuesta.Exito || respuesta.Datos == null)
-        {
-            MostrarMensaje(false, respuesta.Mensaje);
-            return RedirectToAction(nameof(Index));
-        }
+        var mascota = await _mascotas.ObtenerAsync(id);
+        if (mascota is null) return NotFound();
 
-        return View(respuesta.Datos);
+        ViewData["Title"] = "Eliminar mascota";
+        return View(mascota);
     }
 
-    // POST: Mascotas/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
+    // POST /Mascotas/Delete/{id}
+    [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
     [Authorize(Roles = "Administrador,Recepcionista")]
     public async Task<IActionResult> DeleteConfirmed(Guid id)
     {
-        var respuesta = await _mascotaApi.EliminarAsync(id);
-        if (respuesta.Exito)
-            MostrarMensaje(true, "Mascota eliminada correctamente");
-        else
-            MostrarMensaje(false, respuesta.Mensaje);
+        var (exito, mensaje) = await _mascotas.EliminarAsync(id);
+        if (!exito)
+        {
+            ModelState.AddModelError(string.Empty, mensaje);
+            return await Delete(id);
+        }
 
+        TempData["Mensaje"] = mensaje;
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task CargarListas()
+    private async Task CargarListas(Guid? clienteId = null)
     {
-        var respuestaClientes = await _clienteApi.ObtenerTodosAsync(null);
-        var respuestaEspecies = await _mascotaApi.ObtenerEspeciesAsync();
-
-        if (!respuestaClientes.Exito)
-            MostrarMensaje(false, respuestaClientes.Mensaje);
-
-        var clientes = respuestaClientes.Datos ?? new List<Cliente>();
-        var especies = respuestaEspecies.Datos ?? new List<Especie>();
-
-        ViewBag.Clientes = new SelectList(clientes.Where(x => x.Activo), "Id", "NombreCompleto");
-        ViewBag.Especies = new SelectList(especies, "Id", "Nombre");
-    }
-
-    private void MostrarMensaje(bool fueExitoso, string texto)
-    {
-        TempData["Mensaje"] = texto;
-        TempData["TipoMensaje"] = fueExitoso ? "success" : "danger";
+        var clientes = await _clientes.ListarAsync(null);
+        var especies = await _mascotas.EspeciesAsync();
+        ViewData["Clientes"] = new SelectList(clientes, nameof(ClienteResponse.Id), nameof(ClienteResponse.NombreCompleto), clienteId);
+        ViewData["Especies"] = new SelectList(especies, nameof(EspecieResponse.Id), nameof(EspecieResponse.Nombre));
     }
 }

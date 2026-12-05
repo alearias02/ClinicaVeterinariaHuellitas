@@ -1,0 +1,17 @@
+@model IEnumerable<HistorialResponse>
+
+<h4>@(ViewData["TituloLista"] ?? "Historial")</h4>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Aún no tiene citas atendidas.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var h in Model)
+        {
+            <partial name="_HistorialItem" model="h" />
+        }
+    </ul>
+}

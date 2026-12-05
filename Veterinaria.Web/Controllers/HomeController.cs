@@ -5,23 +5,15 @@ using Veterinaria.Web.Models;
 
 namespace Veterinaria.Web.Controllers;
 
-[Authorize]
 public class HomeController : Controller
 {
-    private readonly ILogger<HomeController> _logger;
-
-    public HomeController(ILogger<HomeController> logger)
-    {
-        _logger = logger;
-    }
-
-    // GET: Home
+    [Authorize]
     public IActionResult Index()
     {
+        ViewData["Title"] = "Inicio";
         return View();
     }
 
-    [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

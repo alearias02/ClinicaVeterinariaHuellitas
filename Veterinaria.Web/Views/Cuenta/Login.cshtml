@@ -1,33 +1,24 @@
-@model LoginFormulario
-@{
-    ViewData["Title"] = "Iniciar sesión";
-}
+@model LoginRequest
 
-<h1>Iniciar sesión</h1>
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1>Iniciar sesión</h1>
 
-<h4>Ingrese con su correo y contraseña</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+        <form asp-action="Login" method="post" class="card p-4">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="Correo" class="control-label"></label>
+            <div class="mb-3">
+                <label asp-for="Correo" class="form-label"></label>
                 <input asp-for="Correo" class="form-control" autofocus />
                 <span asp-validation-for="Correo" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Contrasena" class="control-label"></label>
+            <div class="mb-3">
+                <label asp-for="Contrasena" class="form-label"></label>
                 <input asp-for="Contrasena" class="form-control" />
                 <span asp-validation-for="Contrasena" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <input type="submit" value="Ingresar" class="btn btn-primary" />
-            </div>
+            <button type="submit" class="btn btn-primary">Ingresar</button>
         </form>
     </div>
 </div>
 
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

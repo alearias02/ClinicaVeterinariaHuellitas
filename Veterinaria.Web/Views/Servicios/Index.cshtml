@@ -1,74 +1,35 @@
-@model IEnumerable<Servicio>
-@{
-    ViewData["Title"] = "Servicios";
-    var esAdministrador = User.IsInRole("Administrador");
-}
+@model IEnumerable<ServicioResponse>
 
-<h1>Servicios</h1>
+<h1>Servicios <span class="badge bg-secondary">@ViewData["Total"]</span></h1>
 
-@if (esAdministrador)
-{
-    <p>
+<p>
+    @if (User.IsInRole("Administrador"))
+    {
         <a asp-action="Create" class="btn btn-primary">Nuevo servicio</a>
-    </p>
-}
+    }
+</p>
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Nombre)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Descripcion)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Precio)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.DuracionMinutos)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Activo)
-            </th>
-            @if (esAdministrador)
-            {
-                <th></th>
-            }
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Nombre)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Descripcion)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Precio)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.DuracionMinutos)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Activo)
-                </td>
-                @if (esAdministrador)
-                {
-                    <td>
-                        <a asp-action="Edit" asp-route-id="@item.Id">Editar</a> |
-                        <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
-                    </td>
-                }
-            </tr>
-        }
-    </tbody>
-</table>
+<form asp-action="Index" method="get" class="d-flex gap-2 mb-3">
+    <input type="text" name="buscar" value="@ViewData["Buscar"]" class="form-control w-auto" placeholder="Nombre del servicio" />
+    <button type="submit" class="btn btn-secondary">Buscar</button>
+</form>
+
+<p>
+    Ordenar por:
+    <a asp-action="Index" asp-route-buscar="@ViewData["Buscar"]" asp-route-orden="nombre">Nombre</a> |
+    <a asp-action="Index" asp-route-buscar="@ViewData["Buscar"]" asp-route-orden="precio">Precio</a>
+</p>
+
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-4 mb-3">
+            <partial name="_TarjetaServicio" model="item" />
+        </div>
+    }
+</div>
 
 @if (!Model.Any())
 {
-    <p>No hay servicios registrados.</p>
+    <p class="text-muted">No se encontraron registros.</p>
 }

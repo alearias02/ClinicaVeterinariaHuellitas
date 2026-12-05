@@ -1,44 +1,18 @@
-@model Mascota
-@{
-    ViewData["Title"] = "Eliminar mascota";
-}
+@model MascotaResponse
+@{ Layout = "_LayoutAdmin"; }
 
-<h1>Eliminar</h1>
+<h1>Eliminar mascota</h1>
+<h4 class="text-danger">¿Seguro que desea eliminar esta mascota?</h4>
 
-<h3>¿Está seguro de que desea eliminar esta mascota?</h3>
-<div>
-    <h4>Mascota</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Nombre)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Nombre)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Especie)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Especie)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Raza)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Raza)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Cliente)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Cliente)
-        </dd>
-    </dl>
+<dl class="row">
+    <dt class="col-sm-3">Nombre</dt><dd class="col-sm-9">@Model.Nombre</dd>
+    <dt class="col-sm-3">Especie</dt><dd class="col-sm-9">@Model.Especie</dd>
+    <dt class="col-sm-3">Dueño</dt><dd class="col-sm-9">@Model.Cliente</dd>
+</dl>
 
-    <form asp-action="Delete" method="post">
-        <input type="hidden" asp-for="Id" />
-        <input type="submit" value="Eliminar" class="btn btn-danger" /> |
-        <a asp-action="Index">Volver a la lista</a>
-    </form>
-</div>
+<form asp-action="Delete" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Index" class="btn btn-link">Volver</a>
+</form>

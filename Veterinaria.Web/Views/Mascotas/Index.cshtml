@@ -1,105 +1,34 @@
-@model IEnumerable<Mascota>
+@model IEnumerable<MascotaResponse>
 @{
-    ViewData["Title"] = "Mascotas";
-    var puedeEditar = User.IsInRole("Administrador") || User.IsInRole("Recepcionista");
+    var clientes = (SelectList)ViewData["Clientes"]!;
 }
 
-<h1>Mascotas</h1>
+<h1>Mascotas <span class="badge bg-secondary">@ViewData["Total"]</span></h1>
 
-@if (puedeEditar)
-{
-    <p>
+<p>
+    @if (User.IsInRole("Administrador") || User.IsInRole("Recepcionista"))
+    {
         <a asp-action="Create" class="btn btn-primary">Nueva mascota</a>
-    </p>
-}
+    }
+</p>
 
-<form asp-action="Index" method="get" class="row g-2 mb-3">
-    <div class="col-md-4">
-        <select name="clienteId" class="form-select" asp-items="ViewBag.Clientes">
-            <option value="">-- Todos los dueños --</option>
-        </select>
-    </div>
-    <div class="col-auto">
-        <input type="submit" value="Filtrar" class="btn btn-secondary" />
-        <a asp-action="Index" class="btn btn-link">Limpiar</a>
-    </div>
+<form asp-action="Index" method="get" class="d-flex gap-2 mb-3">
+    <select name="clienteId" class="form-select w-auto" asp-items="clientes">
+        <option value="">-- Todos los dueños --</option>
+    </select>
+    <button type="submit" class="btn btn-secondary">Filtrar</button>
 </form>
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Nombre)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Especie)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Raza)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Sexo)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Cliente)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.FechaNacimiento)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Peso)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Activa)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Nombre)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Especie)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Raza)
-                </td>
-                <td>
-                    @(item.Sexo == "M" ? "Macho" : "Hembra")
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Cliente)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.FechaNacimiento)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Peso)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Activa)
-                </td>
-                <td>
-                    @if (puedeEditar)
-                    {
-                        <text><a asp-action="Edit" asp-route-id="@item.Id">Editar</a> |</text>
-                    }
-                    <a asp-action="Details" asp-route-id="@item.Id">Detalles</a>
-                    @if (puedeEditar)
-                    {
-                        <text>| <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a></text>
-                    }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-4 mb-3">
+            <partial name="_TarjetaMascota" model="item" />
+        </div>
+    }
+</div>
 
 @if (!Model.Any())
 {
-    <p>No se encontraron mascotas.</p>
+    <p class="text-muted">No se encontraron registros.</p>
 }

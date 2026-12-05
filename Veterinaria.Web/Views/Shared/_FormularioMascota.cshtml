@@ -1,0 +1,51 @@
+@model MascotaBase
+@{
+    var clientes = (SelectList)ViewData["Clientes"]!;
+    var especies = (SelectList)ViewData["Especies"]!;
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="ClienteId" class="form-label"></label>
+    <select asp-for="ClienteId" class="form-select" asp-items="clientes">
+        <option value="">-- Seleccione --</option>
+    </select>
+    <span asp-validation-for="ClienteId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Nombre" class="form-label"></label>
+    <input asp-for="Nombre" class="form-control" />
+    <span asp-validation-for="Nombre" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="EspecieId" class="form-label"></label>
+    <select asp-for="EspecieId" class="form-select" asp-items="especies">
+        <option value="">-- Seleccione --</option>
+    </select>
+    <span asp-validation-for="EspecieId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Raza" class="form-label"></label>
+    <input asp-for="Raza" class="form-control" />
+    <span asp-validation-for="Raza" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Sexo" class="form-label"></label>
+    <select asp-for="Sexo" class="form-select">
+        <option value="">-- Seleccione --</option>
+        <option value="M">Macho</option>
+        <option value="H">Hembra</option>
+    </select>
+    <span asp-validation-for="Sexo" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="FechaNacimiento" class="form-label"></label>
+    <input asp-for="FechaNacimiento" type="date" class="form-control" />
+    <span asp-validation-for="FechaNacimiento" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Peso" class="form-label"></label>
+    <input asp-for="Peso" class="form-control" />
+    <span asp-validation-for="Peso" class="text-danger"></span>
+</div>

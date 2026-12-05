@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Veterinaria.Web.Models;
+using Veterinaria.Abstracciones.Modelos;
 using Veterinaria.Web.ServiceGateway;
 
 namespace Veterinaria.Web.Controllers;
@@ -8,31 +8,26 @@ namespace Veterinaria.Web.Controllers;
 [Authorize(Roles = "Administrador")]
 public class ReportesController : Controller
 {
-    private readonly ICitaApi _citaApi;
+    private readonly ICitaApiServicio _citas;
 
-    public ReportesController(ICitaApi citaApi)
+    public ReportesController(ICitaApiServicio citas)
     {
-        _citaApi = citaApi;
+        _citas = citas;
     }
 
-    // GET: Reportes/Ingresos?desde=2026-11-01&hasta=2026-11-30
+    // GET /Reportes/Ingresos?desde=2026-11-01&hasta=2026-11-30
     public async Task<IActionResult> Ingresos(DateTime? desde, DateTime? hasta)
     {
-        var fechaDesde = desde ?? new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-        var fechaHasta = hasta ?? DateTime.Today;
+        var inicio = desde ?? new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        var fin = hasta ?? DateTime.Today;
+        ViewData["Title"] = "Ingresos por servicio";
 
-        var respuesta = await _citaApi.ObtenerIngresosAsync(fechaDesde, fechaHasta);
-        if (!respuesta.Exito)
-            MostrarMensaje(false, respuesta.Mensaje);
+        var ingresos = new List<IngresoServicioResponse>();
+        if (inicio > fin)
+            ModelState.AddModelError(string.Empty, "La fecha desde no puede ser mayor a la fecha hasta");
+        else
+            ingresos = await _citas.IngresosAsync(inicio, fin);
 
-        ViewBag.Desde = fechaDesde;
-        ViewBag.Hasta = fechaHasta;
-        return View(respuesta.Datos ?? new List<IngresoServicio>());
-    }
-
-    private void MostrarMensaje(bool fueExitoso, string texto)
-    {
-        TempData["Mensaje"] = texto;
-        TempData["TipoMensaje"] = fueExitoso ? "success" : "danger";
+        return View(new { Desde = inicio, Hasta = fin, Servicios = ingresos, Total = ingresos.Sum(i => i.Total) });
     }
 }

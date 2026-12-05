@@ -1,5 +1,7 @@
+using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Veterinaria.Abstracciones.Modelos;
 using Veterinaria.Web.Models;
 using Veterinaria.Web.ServiceGateway;
 
@@ -8,152 +10,120 @@ namespace Veterinaria.Web.Controllers;
 [Authorize]
 public class ClientesController : Controller
 {
-    private readonly IClienteApi _clienteApi;
+    private readonly IClienteApiServicio _clientes;
+    private readonly IMapper _mapper;
 
-    public ClientesController(IClienteApi clienteApi)
+    public ClientesController(IClienteApiServicio clientes, IMapper mapper)
     {
-        _clienteApi = clienteApi;
+        _clientes = clientes;
+        _mapper = mapper;
     }
 
-    // GET: Clientes?buscar=ana
+    // GET /Clientes?buscar=ana
     public async Task<IActionResult> Index(string? buscar)
     {
-        var respuesta = await _clienteApi.ObtenerTodosAsync(buscar);
-        if (!respuesta.Exito)
-            MostrarMensaje(false, respuesta.Mensaje);
-
-        ViewBag.Buscar = buscar;
-        return View(respuesta.Datos ?? new List<Cliente>());
+        var clientes = await _clientes.ListarAsync(buscar);
+        ViewData["Title"] = "Clientes";
+        ViewData["Total"] = clientes.Count;
+        ViewData["Buscar"] = buscar;
+        return View(clientes);
     }
 
-    // GET: Clientes/Details/5
-    public async Task<IActionResult> Details(Guid id)
+    // GET /Clientes/Details/{id}
+    public async Task<IActionResult> Details(Guid id, [FromServices] IMascotaApiServicio mascotas)
     {
-        var respuesta = await _clienteApi.ObtenerAsync(id);
-        if (!respuesta.Exito || respuesta.Datos == null)
-        {
-            MostrarMensaje(false, respuesta.Mensaje);
-            return RedirectToAction(nameof(Index));
-        }
+        var cliente = await _clientes.ObtenerAsync(id);
+        if (cliente is null) return NotFound();
 
-        var respuestaMascotas = await _clienteApi.ObtenerMascotasAsync(id);
-        if (!respuestaMascotas.Exito)
-            MostrarMensaje(false, respuestaMascotas.Mensaje);
-
-        var detalle = new ClienteDetalle
-        {
-            Cliente = respuesta.Datos,
-            Mascotas = respuestaMascotas.Datos ?? new List<Mascota>()
-        };
-        return View(detalle);
+        ViewData["Title"] = cliente.NombreCompleto;
+        return View(new DetalleClienteViewModel { Cliente = cliente, Mascotas = await mascotas.ListarAsync(id) });
     }
 
-    // GET: Clientes/Create
+    // GET /Clientes/Create
     [Authorize(Roles = "Administrador,Recepcionista")]
     public IActionResult Create()
     {
-        return View(new ClienteFormulario());
+        ViewData["Title"] = "Nuevo cliente";
+        return View(new ClienteRequest());
     }
 
-    // POST: Clientes/Create
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+    // POST /Clientes/Create
+    [HttpPost, ValidateAntiForgeryToken]
     [Authorize(Roles = "Administrador,Recepcionista")]
-    public async Task<IActionResult> Create(ClienteFormulario cliente)
+    public async Task<IActionResult> Create(ClienteRequest cliente)
     {
-        if (!ModelState.IsValid)
-            return View(cliente);
-
-        var respuesta = await _clienteApi.AgregarAsync(cliente);
-        if (!respuesta.Exito)
+        if (ModelState.IsValid)
         {
-            ModelState.AddModelError(string.Empty, respuesta.Mensaje);
-            return View(cliente);
+            var (exito, mensaje) = await _clientes.AgregarAsync(cliente);
+            if (exito)
+            {
+                TempData["Mensaje"] = mensaje;
+                return RedirectToAction(nameof(Index));
+            }
+            ModelState.AddModelError(string.Empty, mensaje);
         }
 
-        MostrarMensaje(true, "Cliente registrado correctamente");
-        return RedirectToAction(nameof(Index));
+        ViewData["Title"] = "Nuevo cliente";
+        return View(cliente);
     }
 
-    // GET: Clientes/Edit/5
+    // GET /Clientes/Edit/{id}
     [Authorize(Roles = "Administrador,Recepcionista")]
     public async Task<IActionResult> Edit(Guid id)
     {
-        var respuesta = await _clienteApi.ObtenerAsync(id);
-        if (!respuesta.Exito || respuesta.Datos == null)
+        var cliente = await _clientes.ObtenerAsync(id);
+        if (cliente is null) return NotFound();
+
+        ViewData["Title"] = "Editar cliente";
+        ViewData["Id"] = id;
+        return View(_mapper.Map<ClienteActualizarRequest>(cliente));
+    }
+
+    // POST /Clientes/Edit/{id}
+    [HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador,Recepcionista")]
+    public async Task<IActionResult> Edit(Guid id, ClienteActualizarRequest cliente)
+    {
+        if (ModelState.IsValid)
         {
-            MostrarMensaje(false, respuesta.Mensaje);
-            return RedirectToAction(nameof(Index));
+            var (exito, mensaje) = await _clientes.EditarAsync(id, cliente);
+            if (exito)
+            {
+                TempData["Mensaje"] = mensaje;
+                return RedirectToAction(nameof(Index));
+            }
+            ModelState.AddModelError(string.Empty, mensaje);
         }
 
-        var cliente = new ClienteFormulario
-        {
-            Identificacion = respuesta.Datos.Identificacion,
-            Nombre = respuesta.Datos.Nombre,
-            Apellidos = respuesta.Datos.Apellidos,
-            Telefono = respuesta.Datos.Telefono,
-            Correo = respuesta.Datos.Correo,
-            Direccion = respuesta.Datos.Direccion,
-            Activo = respuesta.Datos.Activo
-        };
-
+        ViewData["Title"] = "Editar cliente";
         ViewData["Id"] = id;
         return View(cliente);
     }
 
-    // POST: Clientes/Edit/5
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    [Authorize(Roles = "Administrador,Recepcionista")]
-    public async Task<IActionResult> Edit(Guid id, ClienteFormulario cliente)
-    {
-        ViewData["Id"] = id;
-        if (!ModelState.IsValid)
-            return View(cliente);
-
-        var respuesta = await _clienteApi.EditarAsync(id, cliente);
-        if (!respuesta.Exito)
-        {
-            ModelState.AddModelError(string.Empty, respuesta.Mensaje);
-            return View(cliente);
-        }
-
-        MostrarMensaje(true, "Cliente actualizado correctamente");
-        return RedirectToAction(nameof(Index));
-    }
-
-    // GET: Clientes/Delete/5
+    // GET /Clientes/Delete/{id}
     [Authorize(Roles = "Administrador,Recepcionista")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var respuesta = await _clienteApi.ObtenerAsync(id);
-        if (!respuesta.Exito || respuesta.Datos == null)
-        {
-            MostrarMensaje(false, respuesta.Mensaje);
-            return RedirectToAction(nameof(Index));
-        }
+        var cliente = await _clientes.ObtenerAsync(id);
+        if (cliente is null) return NotFound();
 
-        return View(respuesta.Datos);
+        ViewData["Title"] = "Eliminar cliente";
+        return View(cliente);
     }
 
-    // POST: Clientes/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
+    // POST /Clientes/Delete/{id}
+    [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
     [Authorize(Roles = "Administrador,Recepcionista")]
     public async Task<IActionResult> DeleteConfirmed(Guid id)
     {
-        var respuesta = await _clienteApi.EliminarAsync(id);
-        if (respuesta.Exito)
-            MostrarMensaje(true, "Cliente eliminado correctamente");
-        else
-            MostrarMensaje(false, respuesta.Mensaje);
+        var (exito, mensaje) = await _clientes.EliminarAsync(id);
+        if (!exito)
+        {
+            ModelState.AddModelError(string.Empty, mensaje);
+            return await Delete(id);
+        }
 
+        TempData["Mensaje"] = mensaje;
         return RedirectToAction(nameof(Index));
-    }
-
-    private void MostrarMensaje(bool fueExitoso, string texto)
-    {
-        TempData["Mensaje"] = texto;
-        TempData["TipoMensaje"] = fueExitoso ? "success" : "danger";
     }
 }

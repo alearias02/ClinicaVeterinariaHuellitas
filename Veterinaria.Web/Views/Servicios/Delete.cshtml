@@ -1,44 +1,17 @@
-@model Servicio
-@{
-    ViewData["Title"] = "Eliminar servicio";
-}
+@model ServicioResponse
+@{ Layout = "_LayoutAdmin"; }
 
-<h1>Eliminar</h1>
+<h1>Eliminar servicio</h1>
+<h4 class="text-danger">¿Seguro que desea eliminar este servicio?</h4>
 
-<h3>¿Está seguro de que desea eliminar este servicio?</h3>
-<div>
-    <h4>Servicio</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Nombre)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Nombre)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Descripcion)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Descripcion)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Precio)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Precio)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.DuracionMinutos)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.DuracionMinutos)
-        </dd>
-    </dl>
+<dl class="row">
+    <dt class="col-sm-3">Nombre</dt><dd class="col-sm-9">@Model.Nombre</dd>
+    <dt class="col-sm-3">Precio</dt><dd class="col-sm-9">₡@Model.Precio.ToString("N2")</dd>
+</dl>
 
-    <form asp-action="Delete" method="post">
-        <input type="hidden" asp-for="Id" />
-        <input type="submit" value="Eliminar" class="btn btn-danger" /> |
-        <a asp-action="Index">Volver a la lista</a>
-    </form>
-</div>
+<form asp-action="Delete" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Index" class="btn btn-link">Volver</a>
+</form>

@@ -1,82 +1,35 @@
-@model IEnumerable<AgendaCita>
-@{
-    ViewData["Title"] = "Agenda del día";
-    DateTime fecha = ViewBag.Fecha;
-    var puedeAtender = User.IsInRole("Administrador") || User.IsInRole("Veterinario");
-}
+@model IEnumerable<AgendaResponse>
 
 <h1>Agenda del día</h1>
-<h4>@fecha.ToString("dd/MM/yyyy")</h4>
 
-<form asp-action="Agenda" method="get" class="row g-2 mb-3">
-    <div class="col-md-3">
-        <input type="date" name="fecha" value="@fecha.ToString("yyyy-MM-dd")" class="form-control" />
-    </div>
-    <div class="col-auto">
-        <input type="submit" value="Ver agenda" class="btn btn-secondary" />
-        <a asp-action="Agenda" class="btn btn-link">Hoy</a>
-    </div>
+<form asp-action="Agenda" method="get" class="d-flex gap-2 mb-3">
+    <input type="date" name="fecha" value="@ViewData["Fecha"]" class="form-control w-auto" />
+    <button type="submit" class="btn btn-secondary">Ver agenda</button>
 </form>
-
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.FechaHora)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Mascota)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Cliente)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Servicio)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Veterinario)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Estado)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.FechaHora)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Mascota)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Cliente)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Servicio)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Veterinario)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Estado)
-                </td>
-                <td>
-                    <a asp-action="Details" asp-route-id="@item.Id">Detalles</a>
-                    @if (puedeAtender && item.Estado == "Programada")
-                    {
-                        <text>| <a asp-action="Atender" asp-route-id="@item.Id">Atender</a></text>
-                    }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
 
 @if (!Model.Any())
 {
-    <p>No hay citas para este día.</p>
+    <p class="text-muted">No hay citas para este día.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead><tr><th>Hora</th><th>Mascota</th><th>Dueño</th><th>Servicio</th><th>Veterinario</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.FechaHora.ToString("HH:mm")</td>
+                        <td>@item.Mascota</td>
+                        <td>@item.Cliente</td>
+                        <td>@item.Servicio</td>
+                        <td>@item.Veterinario</td>
+                        <td><partial name="_EstadoCita" model="item.Estado" /></td>
+                        <td><a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Detalle</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }

@@ -1,51 +1,24 @@
-@model AtenderFormulario
-@{
-    ViewData["Title"] = "Atender cita";
-    Cita cita = ViewBag.Cita;
-}
+@model AtenderCitaViewModel
+@{ Layout = "_LayoutAdmin"; }
 
 <h1>Atender cita</h1>
 
-<div>
-    <h4>Cita</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">Fecha y hora</dt>
-        <dd class="col-sm-10">@cita.FechaHora.ToString("dd/MM/yyyy HH:mm")</dd>
-        <dt class="col-sm-2">Mascota</dt>
-        <dd class="col-sm-10">@cita.Mascota</dd>
-        <dt class="col-sm-2">Cliente</dt>
-        <dd class="col-sm-10">@cita.Cliente</dd>
-        <dt class="col-sm-2">Servicio</dt>
-        <dd class="col-sm-10">@cita.Servicio</dd>
-        <dt class="col-sm-2">Veterinario</dt>
-        <dd class="col-sm-10">@cita.Veterinario</dd>
-        <dt class="col-sm-2">Motivo</dt>
-        <dd class="col-sm-10">@cita.Motivo</dd>
-    </dl>
-</div>
+<dl class="row">
+    <dt class="col-sm-3">Fecha</dt><dd class="col-sm-9">@Model.Cita.FechaHora.ToString("dd/MM/yyyy HH:mm")</dd>
+    <dt class="col-sm-3">Mascota</dt><dd class="col-sm-9">@Model.Cita.Mascota</dd>
+    <dt class="col-sm-3">Servicio</dt><dd class="col-sm-9">@Model.Cita.Servicio</dd>
+    <dt class="col-sm-3">Motivo</dt><dd class="col-sm-9">@Model.Cita.Motivo</dd>
+</dl>
 
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="Atender" asp-route-id="@cita.Id" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="Diagnostico" class="control-label"></label>
-                <textarea asp-for="Diagnostico" class="form-control" rows="5"></textarea>
-                <span asp-validation-for="Diagnostico" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Marcar como atendida" class="btn btn-primary" />
-            </div>
-        </form>
+<form asp-action="Atender" asp-route-id="@Model.Cita.Id" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Atencion.Diagnostico" class="form-label"></label>
+        <textarea asp-for="Atencion.Diagnostico" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Atencion.Diagnostico" class="text-danger"></span>
     </div>
-</div>
+    <button type="submit" class="btn btn-primary">Guardar atención</button>
+    <a asp-action="Index" class="btn btn-link">Volver</a>
+</form>
 
-<div>
-    <a asp-action="Details" asp-route-id="@cita.Id">Volver a la cita</a> |
-    <a asp-action="Agenda">Ir a la agenda</a>
-</div>
-
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,21 @@
+@model ServicioResponse
+
+<div class="card h-100 shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title">@Model.Nombre</h5>
+        <h6 class="card-subtitle mb-2 text-muted">@Model.DuracionMinutos minutos</h6>
+        <p class="card-text mb-1">Precio: <strong>₡@Model.Precio.ToString("N2")</strong></p>
+        <p class="card-text"><small class="text-muted">@Model.Descripcion</small></p>
+        @if (!Model.Activo)
+        {
+            <span class="badge bg-secondary">Inactivo</span>
+        }
+    </div>
+    @if (User.IsInRole("Administrador"))
+    {
+        <div class="card-footer bg-transparent">
+            <a asp-controller="Servicios" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-secondary">Editar</a>
+            <a asp-controller="Servicios" asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
+        </div>
+    }
+</div>

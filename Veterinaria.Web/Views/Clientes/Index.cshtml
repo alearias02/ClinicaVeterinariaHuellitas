@@ -1,91 +1,29 @@
-@model IEnumerable<Cliente>
-@{
-    ViewData["Title"] = "Clientes";
-    var puedeEditar = User.IsInRole("Administrador") || User.IsInRole("Recepcionista");
-}
+@model IEnumerable<ClienteResponse>
 
-<h1>Clientes</h1>
+<h1>Clientes <span class="badge bg-secondary">@ViewData["Total"]</span></h1>
 
-@if (puedeEditar)
-{
-    <p>
+<p>
+    @if (User.IsInRole("Administrador") || User.IsInRole("Recepcionista"))
+    {
         <a asp-action="Create" class="btn btn-primary">Nuevo cliente</a>
-    </p>
-}
+    }
+</p>
 
-<form asp-action="Index" method="get" class="row g-2 mb-3">
-    <div class="col-md-4">
-        <input type="text" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Nombre, apellidos o identificación" />
-    </div>
-    <div class="col-auto">
-        <input type="submit" value="Buscar" class="btn btn-secondary" />
-        <a asp-action="Index" class="btn btn-link">Limpiar</a>
-    </div>
+<form asp-action="Index" method="get" class="d-flex gap-2 mb-3">
+    <input type="text" name="buscar" value="@ViewData["Buscar"]" class="form-control w-auto" placeholder="Nombre o identificación" />
+    <button type="submit" class="btn btn-secondary">Buscar</button>
 </form>
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Identificacion)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.NombreCompleto)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Telefono)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Correo)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.CantidadMascotas)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Activo)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Identificacion)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.NombreCompleto)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Telefono)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Correo)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.CantidadMascotas)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Activo)
-                </td>
-                <td>
-                    @if (puedeEditar)
-                    {
-                        <text><a asp-action="Edit" asp-route-id="@item.Id">Editar</a> |</text>
-                    }
-                    <a asp-action="Details" asp-route-id="@item.Id">Detalles</a>
-                    @if (puedeEditar)
-                    {
-                        <text>| <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a></text>
-                    }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-4 mb-3">
+            <partial name="_TarjetaCliente" model="item" />
+        </div>
+    }
+</div>
 
 @if (!Model.Any())
 {
-    <p>No se encontraron clientes.</p>
+    <p class="text-muted">No se encontraron registros.</p>
 }

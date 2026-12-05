@@ -1,0 +1,10 @@
+@model HistorialResponse
+
+<li class="list-group-item">
+    <strong>@Model.Servicio</strong>
+    <small class="text-muted">(@Model.FechaHora.ToString("dd/MM/yyyy HH:mm") · @Model.Veterinario)</small>
+    <br />
+    Motivo: @Model.Motivo
+    <br />
+    Diagnóstico: @Model.Diagnostico
+</li>

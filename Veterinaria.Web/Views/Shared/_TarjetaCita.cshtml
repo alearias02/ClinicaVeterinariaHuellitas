@@ -1,0 +1,27 @@
+@model CitaResponse
+
+<div class="card h-100 shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title">@Model.Mascota <partial name="_EstadoCita" model="Model.Estado" /></h5>
+        <h6 class="card-subtitle mb-2 text-muted">@Model.FechaHora.ToString("dd/MM/yyyy HH:mm")</h6>
+        <p class="card-text mb-1">Servicio: <strong>@Model.Servicio</strong></p>
+        <p class="card-text mb-1">Veterinario: @Model.Veterinario</p>
+        <p class="card-text mb-1">Dueño: @Model.Cliente</p>
+        <p class="card-text"><small class="text-muted">Precio: ₡@Model.Precio.ToString("N2")</small></p>
+    </div>
+    <div class="card-footer bg-transparent">
+        <a asp-controller="Citas" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Detalle</a>
+        @if (Model.Estado == "Programada")
+        {
+            @if (User.IsInRole("Administrador") || User.IsInRole("Veterinario"))
+            {
+                <a asp-controller="Citas" asp-action="Atender" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-success">Atender</a>
+            }
+            @if (User.IsInRole("Administrador") || User.IsInRole("Recepcionista"))
+            {
+                <a asp-controller="Citas" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-secondary">Editar</a>
+                <a asp-controller="Citas" asp-action="Cancelar" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger">Cancelar</a>
+            }
+        }
+    </div>
+</div>

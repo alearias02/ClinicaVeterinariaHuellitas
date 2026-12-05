@@ -1,7 +1,8 @@
+using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Veterinaria.Web.Models;
+using Veterinaria.Abstracciones.Modelos;
 using Veterinaria.Web.ServiceGateway;
 
 namespace Veterinaria.Web.Controllers;
@@ -9,108 +10,88 @@ namespace Veterinaria.Web.Controllers;
 [Authorize(Roles = "Administrador")]
 public class UsuariosController : Controller
 {
-    private readonly IUsuarioApi _usuarioApi;
+    private readonly IUsuarioApiServicio _usuarios;
+    private readonly IMapper _mapper;
 
-    public UsuariosController(IUsuarioApi usuarioApi)
+    public UsuariosController(IUsuarioApiServicio usuarios, IMapper mapper)
     {
-        _usuarioApi = usuarioApi;
+        _usuarios = usuarios;
+        _mapper = mapper;
     }
 
-    // GET: Usuarios
+    // GET /Usuarios
     public async Task<IActionResult> Index()
     {
-        var respuesta = await _usuarioApi.ObtenerTodosAsync();
-        if (!respuesta.Exito)
-            MostrarMensaje(false, respuesta.Mensaje);
-
-        return View(respuesta.Datos ?? new List<Usuario>());
+        var usuarios = await _usuarios.ListarAsync();
+        ViewData["Title"] = "Usuarios";
+        ViewData["Total"] = usuarios.Count;
+        return View(usuarios);
     }
 
-    // GET: Usuarios/Create
+    // GET /Usuarios/Create
     public async Task<IActionResult> Create()
     {
         await CargarRoles();
-        return View(new UsuarioFormulario());
+        ViewData["Title"] = "Nuevo usuario";
+        return View(new UsuarioRequest());
     }
 
-    // POST: Usuarios/Create
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(UsuarioFormulario usuario)
+    // POST /Usuarios/Create
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(UsuarioRequest usuario)
     {
         if (ModelState.IsValid)
         {
-            var respuesta = await _usuarioApi.AgregarAsync(usuario);
-            if (respuesta.Exito)
+            var (exito, mensaje) = await _usuarios.AgregarAsync(usuario);
+            if (exito)
             {
-                MostrarMensaje(true, "Usuario registrado correctamente");
+                TempData["Mensaje"] = mensaje;
                 return RedirectToAction(nameof(Index));
             }
-
-            ModelState.AddModelError(string.Empty, respuesta.Mensaje);
+            ModelState.AddModelError(string.Empty, mensaje);
         }
 
         await CargarRoles();
+        ViewData["Title"] = "Nuevo usuario";
         return View(usuario);
     }
 
-    // GET: Usuarios/Edit/5
+    // GET /Usuarios/Edit/{id}
     public async Task<IActionResult> Edit(Guid id)
     {
-        var respuesta = await _usuarioApi.ObtenerAsync(id);
-        if (!respuesta.Exito || respuesta.Datos == null)
-        {
-            MostrarMensaje(false, respuesta.Mensaje);
-            return RedirectToAction(nameof(Index));
-        }
-
-        var usuario = new UsuarioEditarFormulario
-        {
-            NombreCompleto = respuesta.Datos.NombreCompleto,
-            Correo = respuesta.Datos.Correo,
-            RolId = respuesta.Datos.RolId,
-            Activo = respuesta.Datos.Activo
-        };
+        var usuario = await _usuarios.ObtenerAsync(id);
+        if (usuario is null) return NotFound();
 
         await CargarRoles();
+        ViewData["Title"] = "Editar usuario";
         ViewData["Id"] = id;
-        return View(usuario);
+        return View(_mapper.Map<UsuarioActualizarRequest>(usuario));
     }
 
-    // POST: Usuarios/Edit/5
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(Guid id, UsuarioEditarFormulario usuario)
+    // POST /Usuarios/Edit/{id}
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(Guid id, UsuarioActualizarRequest usuario)
     {
         if (ModelState.IsValid)
         {
-            var respuesta = await _usuarioApi.EditarAsync(id, usuario);
-            if (respuesta.Exito)
+            var (exito, mensaje) = await _usuarios.EditarAsync(id, usuario);
+            if (exito)
             {
-                MostrarMensaje(true, "Usuario actualizado correctamente");
+                TempData["Mensaje"] = mensaje;
                 return RedirectToAction(nameof(Index));
             }
-
-            ModelState.AddModelError(string.Empty, respuesta.Mensaje);
+            ModelState.AddModelError(string.Empty, mensaje);
         }
 
         await CargarRoles();
+        ViewData["Title"] = "Editar usuario";
         ViewData["Id"] = id;
         return View(usuario);
     }
 
     private async Task CargarRoles()
     {
-        var respuestaRoles = await _usuarioApi.ObtenerRolesAsync();
-        if (!respuestaRoles.Exito)
-            MostrarMensaje(false, respuestaRoles.Mensaje);
-
-        ViewBag.Roles = new SelectList(respuestaRoles.Datos ?? new List<Rol>(), "Id", "Nombre");
-    }
-
-    private void MostrarMensaje(bool fueExitoso, string texto)
-    {
-        TempData["Mensaje"] = texto;
-        TempData["TipoMensaje"] = fueExitoso ? "success" : "danger";
+        var roles = await _usuarios.RolesAsync();
+        ViewData["Roles"] = new SelectList(roles, nameof(RolResponse.Id), nameof(RolResponse.Nombre));
     }
 }

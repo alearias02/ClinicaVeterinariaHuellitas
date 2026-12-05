@@ -1,0 +1,24 @@
+@model MascotaResponse
+
+<div class="card h-100 shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title">@Model.Nombre</h5>
+        <h6 class="card-subtitle mb-2 text-muted">@Model.Especie @Model.Raza</h6>
+        <p class="card-text mb-1">Dueño: <strong>@Model.Cliente</strong></p>
+        <p class="card-text mb-1">Sexo: @(Model.Sexo == "M" ? "Macho" : "Hembra")</p>
+        <p class="card-text mb-1">Peso: @(Model.Peso?.ToString("0.##") ?? "-") kg</p>
+        <p class="card-text"><small class="text-muted">Nacimiento: @(Model.FechaNacimiento?.ToString("dd/MM/yyyy") ?? "-")</small></p>
+        @if (!Model.Activa)
+        {
+            <span class="badge bg-secondary">Inactiva</span>
+        }
+    </div>
+    <div class="card-footer bg-transparent">
+        <a asp-controller="Mascotas" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Detalle</a>
+        @if (User.IsInRole("Administrador") || User.IsInRole("Recepcionista"))
+        {
+            <a asp-controller="Mascotas" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-secondary">Editar</a>
+            <a asp-controller="Mascotas" asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
+        }
+    </div>
+</div>

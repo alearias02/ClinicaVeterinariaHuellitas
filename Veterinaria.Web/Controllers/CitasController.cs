@@ -1,6 +1,11 @@
+using System.Globalization;
+using System.Text;
+using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Veterinaria.Abstracciones.Entidades;
+using Veterinaria.Abstracciones.Modelos;
 using Veterinaria.Web.Models;
 using Veterinaria.Web.ServiceGateway;
 
@@ -9,250 +14,203 @@ namespace Veterinaria.Web.Controllers;
 [Authorize]
 public class CitasController : Controller
 {
-    private readonly ICitaApi _citaApi;
-    private readonly IMascotaApi _mascotaApi;
-    private readonly IUsuarioApi _usuarioApi;
-    private readonly IServicioApi _servicioApi;
+    private readonly ICitaApiServicio _citas;
+    private readonly IMascotaApiServicio _mascotas;
+    private readonly IUsuarioApiServicio _usuarios;
+    private readonly IServicioApiServicio _servicios;
+    private readonly IMapper _mapper;
 
-    public CitasController(ICitaApi citaApi, IMascotaApi mascotaApi, IUsuarioApi usuarioApi, IServicioApi servicioApi)
+    public CitasController(ICitaApiServicio citas, IMascotaApiServicio mascotas,
+        IUsuarioApiServicio usuarios, IServicioApiServicio servicios, IMapper mapper)
     {
-        _citaApi = citaApi;
-        _mascotaApi = mascotaApi;
-        _usuarioApi = usuarioApi;
-        _servicioApi = servicioApi;
+        _citas = citas;
+        _mascotas = mascotas;
+        _usuarios = usuarios;
+        _servicios = servicios;
+        _mapper = mapper;
     }
 
-    // GET: Citas?fecha=2026-12-01&estado=Programada
+    // GET /Citas?fecha=2026-12-11&estado=Programada
     public async Task<IActionResult> Index(DateTime? fecha, string? estado)
     {
-        var respuesta = await _citaApi.ObtenerTodasAsync(fecha, estado);
-        if (!respuesta.Exito)
-            MostrarMensaje(false, respuesta.Mensaje);
-
-        ViewBag.Fecha = fecha?.ToString("yyyy-MM-dd");
-        ViewBag.Estados = new SelectList(new List<string> { "Programada", "Atendida", "Cancelada" }, estado);
-        return View(respuesta.Datos ?? new List<Cita>());
+        var citas = await _citas.ListarAsync(fecha, estado);
+        ViewData["Title"] = "Citas";
+        ViewData["Total"] = citas.Count;
+        ViewData["Fecha"] = fecha?.ToString("yyyy-MM-dd");
+        ViewData["Estados"] = new SelectList(Enum.GetNames<EstadoCita>(), estado);
+        return View(citas);
     }
 
-    // GET: Citas/Agenda?fecha=2026-12-01
+    // GET /Citas/Agenda?fecha=2026-12-11
     public async Task<IActionResult> Agenda(DateTime? fecha)
     {
-        var fechaAgenda = fecha ?? DateTime.Today;
-        var respuesta = await _citaApi.ObtenerAgendaAsync(fechaAgenda);
-        if (!respuesta.Exito)
-            MostrarMensaje(false, respuesta.Mensaje);
-
-        ViewBag.Fecha = fechaAgenda;
-        return View(respuesta.Datos ?? new List<AgendaCita>());
+        var dia = fecha ?? DateTime.Today;
+        ViewData["Title"] = "Agenda del día";
+        ViewData["Fecha"] = dia.ToString("yyyy-MM-dd");
+        return View(await _citas.AgendaAsync(dia));
     }
 
-    // GET: Citas/Details/5
+    // GET /Citas/Details/{id}
     public async Task<IActionResult> Details(Guid id)
     {
-        var respuesta = await _citaApi.ObtenerAsync(id);
-        if (!respuesta.Exito || respuesta.Datos == null)
-        {
-            MostrarMensaje(false, respuesta.Mensaje);
-            return RedirectToAction(nameof(Index));
-        }
+        var cita = await _citas.ObtenerAsync(id);
+        if (cita is null) return NotFound();
 
-        return View(respuesta.Datos);
+        ViewData["Title"] = "Detalle de la cita";
+        return View(cita);
     }
 
-    // GET: Citas/Create
+    // GET /Citas/Create
     [Authorize(Roles = "Administrador,Recepcionista")]
     public async Task<IActionResult> Create()
     {
         await CargarListas();
-        return View(new CitaFormulario { FechaHora = DateTime.Today.AddDays(1).AddHours(9) });
+        ViewData["Title"] = "Nueva cita";
+        return View(new CitaRequest { FechaHora = DateTime.Today.AddDays(1).AddHours(9) });
     }
 
-    // POST: Citas/Create
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+    // POST /Citas/Create
+    [HttpPost, ValidateAntiForgeryToken]
     [Authorize(Roles = "Administrador,Recepcionista")]
-    public async Task<IActionResult> Create(CitaFormulario cita)
+    public async Task<IActionResult> Create(CitaRequest cita)
     {
         if (ModelState.IsValid)
         {
-            var respuesta = await _citaApi.AgregarAsync(cita);
-            if (respuesta.Exito)
+            var (exito, mensaje) = await _citas.AgregarAsync(cita);
+            if (exito)
             {
-                MostrarMensaje(true, "Cita programada correctamente");
+                TempData["Mensaje"] = mensaje;
                 return RedirectToAction(nameof(Index));
             }
-
-            ModelState.AddModelError(string.Empty, respuesta.Mensaje);
+            ModelState.AddModelError(string.Empty, mensaje);
         }
 
         await CargarListas();
+        ViewData["Title"] = "Nueva cita";
         return View(cita);
     }
 
-    // GET: Citas/Edit/5
+    // GET /Citas/Edit/{id}
     [Authorize(Roles = "Administrador,Recepcionista")]
     public async Task<IActionResult> Edit(Guid id)
     {
-        var respuesta = await _citaApi.ObtenerAsync(id);
-        if (!respuesta.Exito || respuesta.Datos == null)
-        {
-            MostrarMensaje(false, respuesta.Mensaje);
-            return RedirectToAction(nameof(Index));
-        }
-
-        if (respuesta.Datos.Estado != "Programada")
-        {
-            MostrarMensaje(false, "Solo se pueden editar citas programadas");
-            return RedirectToAction(nameof(Details), new { id });
-        }
-
-        var cita = new CitaFormulario
-        {
-            MascotaId = respuesta.Datos.MascotaId,
-            VeterinarioId = respuesta.Datos.VeterinarioId,
-            ServicioId = respuesta.Datos.ServicioId,
-            FechaHora = respuesta.Datos.FechaHora,
-            Motivo = respuesta.Datos.Motivo
-        };
+        var cita = await _citas.ObtenerAsync(id);
+        if (cita is null) return NotFound();
 
         await CargarListas();
+        ViewData["Title"] = "Editar cita";
         ViewData["Id"] = id;
-        return View(cita);
+        return View(_mapper.Map<CitaRequest>(cita));
     }
 
-    // POST: Citas/Edit/5
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+    // POST /Citas/Edit/{id}
+    [HttpPost, ValidateAntiForgeryToken]
     [Authorize(Roles = "Administrador,Recepcionista")]
-    public async Task<IActionResult> Edit(Guid id, CitaFormulario cita)
+    public async Task<IActionResult> Edit(Guid id, CitaRequest cita)
     {
         if (ModelState.IsValid)
         {
-            var respuesta = await _citaApi.EditarAsync(id, cita);
-            if (respuesta.Exito)
+            var (exito, mensaje) = await _citas.EditarAsync(id, cita);
+            if (exito)
             {
-                MostrarMensaje(true, "Cita actualizada correctamente");
+                TempData["Mensaje"] = mensaje;
                 return RedirectToAction(nameof(Index));
             }
-
-            ModelState.AddModelError(string.Empty, respuesta.Mensaje);
+            ModelState.AddModelError(string.Empty, mensaje);
         }
 
         await CargarListas();
+        ViewData["Title"] = "Editar cita";
         ViewData["Id"] = id;
         return View(cita);
     }
 
-    // GET: Citas/Atender/5
+    // GET /Citas/Atender/{id}
     [Authorize(Roles = "Administrador,Veterinario")]
     public async Task<IActionResult> Atender(Guid id)
     {
-        var respuesta = await _citaApi.ObtenerAsync(id);
-        if (!respuesta.Exito || respuesta.Datos == null)
-        {
-            MostrarMensaje(false, respuesta.Mensaje);
-            return RedirectToAction(nameof(Index));
-        }
-
-        if (respuesta.Datos.Estado != "Programada")
-        {
-            MostrarMensaje(false, "Solo se pueden atender citas programadas");
-            return RedirectToAction(nameof(Details), new { id });
-        }
-
-        ViewBag.Cita = respuesta.Datos;
-        return View(new AtenderFormulario());
+        return await MostrarAtender(id, new AtenderRequest());
     }
 
-    // POST: Citas/Atender/5
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+    // POST /Citas/Atender/{id}
+    [HttpPost, ValidateAntiForgeryToken]
     [Authorize(Roles = "Administrador,Veterinario")]
-    public async Task<IActionResult> Atender(Guid id, AtenderFormulario atender)
+    public async Task<IActionResult> Atender(Guid id, [Bind(Prefix = "Atencion")] AtenderRequest atencion)
     {
         if (ModelState.IsValid)
         {
-            var respuesta = await _citaApi.AtenderAsync(id, atender);
-            if (respuesta.Exito)
+            var (exito, mensaje) = await _citas.AtenderAsync(id, atencion);
+            if (exito)
             {
-                MostrarMensaje(true, "La cita se marcó como atendida");
+                TempData["Mensaje"] = mensaje;
                 return RedirectToAction(nameof(Details), new { id });
             }
-
-            ModelState.AddModelError(string.Empty, respuesta.Mensaje);
+            ModelState.AddModelError(string.Empty, mensaje);
         }
 
-        var respuestaCita = await _citaApi.ObtenerAsync(id);
-        if (!respuestaCita.Exito || respuestaCita.Datos == null)
-        {
-            MostrarMensaje(false, respuestaCita.Mensaje);
-            return RedirectToAction(nameof(Index));
-        }
-
-        ViewBag.Cita = respuestaCita.Datos;
-        return View(atender);
+        return await MostrarAtender(id, atencion);
     }
 
-    // GET: Citas/Cancelar/5
+    // GET /Citas/Cancelar/{id}
     [Authorize(Roles = "Administrador,Recepcionista")]
     public async Task<IActionResult> Cancelar(Guid id)
     {
-        var respuesta = await _citaApi.ObtenerAsync(id);
-        if (!respuesta.Exito || respuesta.Datos == null)
-        {
-            MostrarMensaje(false, respuesta.Mensaje);
-            return RedirectToAction(nameof(Index));
-        }
+        var cita = await _citas.ObtenerAsync(id);
+        if (cita is null) return NotFound();
 
-        if (respuesta.Datos.Estado != "Programada")
-        {
-            MostrarMensaje(false, "Solo se pueden cancelar citas programadas");
-            return RedirectToAction(nameof(Details), new { id });
-        }
-
-        return View(respuesta.Datos);
+        ViewData["Title"] = "Cancelar cita";
+        return View(cita);
     }
 
-    // POST: Citas/Cancelar/5
-    [HttpPost, ActionName("Cancelar")]
-    [ValidateAntiForgeryToken]
+    // POST /Citas/Cancelar/{id}
+    [HttpPost, ActionName("Cancelar"), ValidateAntiForgeryToken]
     [Authorize(Roles = "Administrador,Recepcionista")]
     public async Task<IActionResult> CancelarConfirmado(Guid id)
     {
-        var respuesta = await _citaApi.CancelarAsync(id);
-        if (respuesta.Exito)
-            MostrarMensaje(true, "Cita cancelada correctamente");
-        else
-            MostrarMensaje(false, respuesta.Mensaje);
+        var (exito, mensaje) = await _citas.CancelarAsync(id);
+        if (!exito)
+        {
+            ModelState.AddModelError(string.Empty, mensaje);
+            return await Cancelar(id);
+        }
 
+        TempData["Mensaje"] = mensaje;
         return RedirectToAction(nameof(Index));
+    }
+
+    // GET /Citas/ExportarCsv
+    public async Task<IActionResult> ExportarCsv()
+    {
+        var citas = await _citas.ListarAsync(null, null);
+        var sb = new StringBuilder();
+        sb.AppendLine("Fecha,Mascota,Cliente,Servicio,Veterinario,Estado,Precio");
+        foreach (var c in citas)
+        {
+            var mascota = c.Mascota.Replace("\"", "\"\"");
+            var cliente = c.Cliente.Replace("\"", "\"\"");
+            sb.AppendLine($"{c.FechaHora:yyyy-MM-dd HH:mm},\"{mascota}\",\"{cliente}\",\"{c.Servicio}\",\"{c.Veterinario}\",{c.Estado},{c.Precio.ToString(CultureInfo.InvariantCulture)}");
+        }
+        return File(Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray(),
+                    "text/csv", "citas.csv");
+    }
+
+    private async Task<IActionResult> MostrarAtender(Guid id, AtenderRequest atencion)
+    {
+        var cita = await _citas.ObtenerAsync(id);
+        if (cita is null) return NotFound();
+
+        ViewData["Title"] = "Atender cita";
+        return View("Atender", new AtenderCitaViewModel { Cita = cita, Atencion = atencion });
     }
 
     private async Task CargarListas()
     {
-        var respuestaMascotas = await _mascotaApi.ObtenerTodasAsync(null);
-        var respuestaVeterinarios = await _usuarioApi.ObtenerVeterinariosAsync();
-        var respuestaServicios = await _servicioApi.ObtenerTodosAsync();
+        var mascotas = (await _mascotas.ListarAsync(null)).Where(m => m.Activa);
+        var veterinarios = await _usuarios.VeterinariosAsync();
+        var servicios = (await _servicios.ListarAsync(null, null)).Where(s => s.Activo);
 
-        if (!respuestaMascotas.Exito)
-            MostrarMensaje(false, respuestaMascotas.Mensaje);
-
-        var mascotas = (respuestaMascotas.Datos ?? new List<Mascota>())
-            .Where(x => x.Activa)
-            .Select(x => new { x.Id, Texto = $"{x.Nombre} ({x.Cliente})" });
-
-        var servicios = (respuestaServicios.Datos ?? new List<Servicio>())
-            .Where(x => x.Activo)
-            .Select(x => new { x.Id, Texto = $"{x.Nombre} - ₡{x.Precio:N2}" });
-
-        ViewBag.Mascotas = new SelectList(mascotas, "Id", "Texto");
-        ViewBag.Veterinarios = new SelectList(respuestaVeterinarios.Datos ?? new List<Usuario>(), "Id", "NombreCompleto");
-        ViewBag.Servicios = new SelectList(servicios, "Id", "Texto");
-    }
-
-    private void MostrarMensaje(bool fueExitoso, string texto)
-    {
-        TempData["Mensaje"] = texto;
-        TempData["TipoMensaje"] = fueExitoso ? "success" : "danger";
+        ViewData["Mascotas"] = new SelectList(mascotas, nameof(MascotaResponse.Id), nameof(MascotaResponse.Nombre), null, nameof(MascotaResponse.Cliente));
+        ViewData["Veterinarios"] = new SelectList(veterinarios, nameof(UsuarioResponse.Id), nameof(UsuarioResponse.NombreCompleto));
+        ViewData["Servicios"] = new SelectList(servicios, nameof(ServicioResponse.Id), nameof(ServicioResponse.Nombre));
     }
 }

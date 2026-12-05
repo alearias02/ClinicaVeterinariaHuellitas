@@ -1,75 +1,16 @@
-@model MascotaFormulario
-@{
-    ViewData["Title"] = "Editar mascota";
-}
+@model MascotaActualizarRequest
+@{ Layout = "_LayoutAdmin"; }
 
 <h1>Editar mascota</h1>
 
-<h4>Mascota</h4>
-<hr />
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="Edit" asp-route-id="@ViewData["Id"]" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="ClienteId" class="control-label"></label>
-                <select asp-for="ClienteId" class="form-select" asp-items="ViewBag.Clientes">
-                    <option value="">-- Seleccione --</option>
-                </select>
-                <span asp-validation-for="ClienteId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Nombre" class="control-label"></label>
-                <input asp-for="Nombre" class="form-control" />
-                <span asp-validation-for="Nombre" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="EspecieId" class="control-label"></label>
-                <select asp-for="EspecieId" class="form-select" asp-items="ViewBag.Especies">
-                    <option value="">-- Seleccione --</option>
-                </select>
-                <span asp-validation-for="EspecieId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Raza" class="control-label"></label>
-                <input asp-for="Raza" class="form-control" />
-                <span asp-validation-for="Raza" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Sexo" class="control-label"></label>
-                <select asp-for="Sexo" class="form-select">
-                    <option value="">-- Seleccione --</option>
-                    <option value="M">Macho</option>
-                    <option value="H">Hembra</option>
-                </select>
-                <span asp-validation-for="Sexo" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="FechaNacimiento" class="control-label"></label>
-                <input asp-for="FechaNacimiento" class="form-control" />
-                <span asp-validation-for="FechaNacimiento" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Peso" class="control-label"></label>
-                <input asp-for="Peso" class="form-control" />
-                <span asp-validation-for="Peso" class="text-danger"></span>
-            </div>
-            <div class="form-group form-check">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="Activa" /> @Html.DisplayNameFor(model => model.Activa)
-                </label>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Guardar cambios" class="btn btn-primary" />
-            </div>
-        </form>
+<form asp-action="Edit" asp-route-id="@ViewData["Id"]" method="post">
+    <partial name="_FormularioMascota" model="Model" view-data="ViewData" />
+    <div class="form-check mb-3">
+        <input asp-for="Activa" class="form-check-input" />
+        <label asp-for="Activa" class="form-check-label"></label>
     </div>
-</div>
+    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+    <a asp-action="Index" class="btn btn-link">Cancelar</a>
+</form>
 
-<div>
-    <a asp-action="Index">Volver a la lista</a>
-</div>
-
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
